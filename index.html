@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound and Spell</title>
+  <style>
+    :root { color-scheme: light; --ink:#24324a; --muted:#718096; --blue:#4778f5; --pale:#edf3ff; --green:#16845b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:linear-gradient(145deg,#f4f7ff,#e9f8f3); color:var(--ink); font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif; }
+    main { width:min(720px,100%); padding:clamp(24px,6vw,48px); border-radius:28px; background:#fff; box-shadow:0 20px 60px #3045681a; text-align:center; }
+    h1 { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
+    .help { margin:0; color:var(--muted); }
+    .word { margin:30px 0 22px; font-size:clamp(2.4rem,10vw,4rem); font-weight:800; letter-spacing:.12em; color:var(--blue); }
+    .clue { min-height:32px; margin:-16px 0 18px; color:var(--muted); font-size:1.35rem; }
+    .letter-color-0 { color:#f06475; font-family:"Trebuchet MS",sans-serif; }
+    .letter-color-1 { color:#4778f5; font-family:Georgia,serif; }
+    .letter-color-2 { color:#19a77a; font-family:"Arial Rounded MT Bold",system-ui,sans-serif; }
+    .letter-color-3 { color:#f29b38; font-family:"Comic Sans MS",cursive; }
+    .letter-color-4 { color:#9a62d4; font-family:Verdana,sans-serif; }
+    .controls { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; margin:22px 0 4px; }
+    select, .controls button { min-height:44px; padding:10px 16px; border:1px solid #d7deeb; border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-weight:650; }
+    .controls button { border:0; background:#e9efff; color:#315dcc; }
+    .slots,.tiles { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; }
+    .slot,.tile { width:68px; height:74px; display:grid; place-items:center; border-radius:18px; font-size:2rem; font-weight:750; }
+    .slot { border:2px dashed #cbd5e1; background:#f8fafc; }
+    .slot.filled { border:2px solid #a9c4ff; background:var(--pale); }
+    .slot.correct { border-color:#8bd3b4; background:#e9f8f0; }
+    .tiles { min-height:94px; margin-top:22px; padding:10px; border-radius:18px; background:#f7f9fc; }
+    .tile { border:0; background:#fff; color:var(--ink); box-shadow:0 4px 12px #24324a14; cursor:grab; touch-action:none; user-select:none; }
+    .tile:active { cursor:grabbing; }
+    .tile.dragging { opacity:.4; }
+    .tile.locked { cursor:default; opacity:.62; }
+    .tile.letter-color-0 { color:#f06475; font-size:2.15rem; }
+    .tile.letter-color-1 { color:#4778f5; font-size:2.15rem; }
+    .tile.letter-color-2 { color:#19a77a; font-size:2.15rem; }
+    .tile.letter-color-3 { color:#f29b38; font-size:2.15rem; }
+    .tile.letter-color-4 { color:#9a62d4; font-size:2.15rem; }
+    .memory-screen[hidden],.puzzle-screen[hidden] { display:none; }
+    .memory-screen { padding:12px 0 4px; }
+    .memory-art { width:min(340px,78vw); aspect-ratio:1; display:grid; place-items:center; margin:20px auto; border-radius:28px; background:linear-gradient(145deg,#f2f7ff,#eefaf5); overflow:hidden; }
+    .memory-art img { width:100%; height:100%; object-fit:contain; }
+    .memory-emoji { font-size:clamp(8rem,35vw,13rem); animation:happy-bounce 1.2s ease-in-out infinite; }
+    @keyframes happy-bounce { 0%,100% { transform:translateY(2px) rotate(-2deg); } 50% { transform:translateY(-10px) rotate(2deg); } }
+    .memory-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+    .credits { margin:22px 0 0; color:#718096; font-size:.8rem; }
+    .credits a { color:#526b9f; }
+    .drag-preview { position:fixed; z-index:9999; pointer-events:none; opacity:.94; transform:scale(1.06); box-shadow:0 12px 30px #24324a35; }
+    .slot.drop-target { border-color:var(--blue); background:#e5edff; }
+    .status { min-height:32px; margin:18px 0 0; color:var(--green); font-weight:750; font-size:1.2rem; }
+    button { margin-top:10px; padding:11px 20px; border:0; border-radius:999px; background:var(--blue); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+    button:hover { filter:brightness(.95); }
+    .slot:focus-visible,.tile:focus-visible,button:focus-visible { outline:3px solid #f5b942; outline-offset:3px; }
+    @media (max-width:420px) { .slot,.tile { width:58px; height:64px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="puzzleScreen" class="puzzle-screen">
+      <h1>Put the letters in place!</h1>
+      <p class="help">Listen to the word, then drag the letters.</p>
+      <div class="controls">
+        <label for="wordChoice">Choose a word:</label>
+        <select id="wordChoice" aria-label="Choose a word"></select>
+        <button id="randomWord" type="button">🎲 Random word</button>
+      </div>
+      <div class="word" id="word" aria-label="Target word: bus">bus</div>
+      <div class="clue" id="clue" aria-hidden="true"></div>
+      <button id="hearWord" type="button">🔊 Listen to the word</button>
+      <div class="slots" id="slots" aria-label="Letter slots"></div>
+      <div class="tiles" id="tiles" aria-label="Letters to drag"></div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <button id="restart" type="button">🌟 Great work! Next word ➜</button>
+    </section>
+    <section id="memoryScreen" class="memory-screen" hidden>
+      <h1>Look, listen and remember!</h1>
+      <div class="word" id="memoryWord"></div>
+      <div class="memory-art">
+        <img id="memoryImage" alt="" hidden>
+        <div class="memory-emoji" id="memoryEmoji" aria-hidden="true"></div>
+      </div>
+      <div class="memory-actions">
+        <button id="replayMeaning" type="button">🔊 Listen again</button>
+        <button id="nextWord" type="button">🎉 太棒了！下一个 ➜</button>
+      </div>
+    </section>
+    <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
+  </main>
+  <script>
+    (() => {
+      const wordSets = [
+        { vowel: 'Short a', words: [
+          ['cat','🐱','猫'], ['bat','🏏','球棒'], ['hat','🧢','帽子'], ['mat','🧘','垫子'], ['map','🗺️','地图'], ['tap','🚰','水龙头'], ['cap','🧢','帽子'], ['bag','🎒','包'], ['jam','🍓','果酱'], ['man','🧍','男人'], ['pan','🍳','平底锅'], ['can','🥫','罐头'], ['van','🚐','面包车'], ['dad','👨','爸爸'], ['sad','😢','难过']
+        ]},
+        { vowel: 'Short e', words: [
+          ['bed','🛏️','床'], ['red','🔴','红色'], ['hen','🐔','母鸡'], ['pen','🖊️','笔'], ['ten','🔟','十'], ['net','🥅','网'], ['pet','🐾','宠物']
+        ]},
+        { vowel: 'Short i', words: [
+          ['pig','🐷','猪'], ['pin','📌','别针'], ['sit','🪑','坐'], ['fin','🐟','鱼鳍'], ['lip','👄','嘴唇'], ['kid','🧒','小孩']
+        ]},
+        { vowel: 'Short o', words: [
+          ['dog','🐶','狗'], ['log','🪵','木头'], ['pot','🍲','锅'], ['hot','🌞','热'], ['hop','🐇','跳'], ['mop','🧹','拖把']
+        ]},
+        { vowel: 'Short u', words: [
+          ['bus','🚌','公交车'], ['sun','☀️','太阳'], ['cup','🥤','杯子'], ['mud','🟤','泥'], ['mum','👩','妈妈'], ['run','🏃','跑'], ['bug','🐞','小虫']
+        ]}
+      ];
+      const allWords = wordSets.flatMap(set => set.words.map(([word, picture, meaning]) => ({ word, picture, meaning, vowel: set.vowel })));
+      // Phonicademy short-vowel phoneme files; these are sound values, not letter names.
+      // The files are hosted by Phonicademy and are level-matched. Internet is needed for playback.
+      const phonemeAudio = {
+        u_short: 'https://firebasestorage.googleapis.com/v0/b/phonicademy-70c20.firebasestorage.app/o/assets%2Faudio%2Fphonemes%2Fu.mp3?alt=media&token=11399b10-c5c4-41a1-b8f9-4b579bda437d'
+      };
+      const phonicademyAudio = letter =>
+        `https://firebasestorage.googleapis.com/v0/b/phonicademy-70c20.firebasestorage.app/o/assets%2Faudio%2Fphonemes%2F${encodeURIComponent(letter)}.mp3?alt=media&token=11399b10-c5c4-41a1-b8f9-4b579bda437d`;
+      const wordSoundOverrides = {
+        // 按“单词 + 字母位置”标注例外音。示例：put: { 1: 'u_foot' }
+      };
+      const slotsEl = document.querySelector('#slots');
+      const tilesEl = document.querySelector('#tiles');
+      const statusEl = document.querySelector('#status');
+      const restart = document.querySelector('#restart');
+      const hearWordButton = document.querySelector('#hearWord');
+      const wordEl = document.querySelector('#word');
+      const clueEl = document.querySelector('#clue');
+      const wordChoice = document.querySelector('#wordChoice');
+      const randomWord = document.querySelector('#randomWord');
+      const puzzleScreen = document.querySelector('#puzzleScreen');
+      const memoryScreen = document.querySelector('#memoryScreen');
+      const memoryWord = document.querySelector('#memoryWord');
+      const memoryImage = document.querySelector('#memoryImage');
+      const memoryEmoji = document.querySelector('#memoryEmoji');
+      const replayMeaning = document.querySelector('#replayMeaning');
+      const nextWordButton = document.querySelector('#nextWord');
+      let answer = 'bus';
+      let pieces = [];
+      let completed = false;
+      let heardBeforeDrag = false;
+      let voiceRequest = 0;
+      let audioContext = null;
+      let audioQueue = Promise.resolve();
+      let activeDrag = null;
+
+      function play(src) {
+        const playOne = () => new Promise(resolve => {
+          const audio = new Audio(src);
+          audio.preload = 'auto';
+          let finished = false;
+          let timer;
+          const cleanup = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            try { source?.disconnect(); compressor?.disconnect(); makeup?.disconnect(); } catch (_) {}
+            resolve();
+          };
+          let source, compressor, makeup;
+          try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioContext ||= new AudioContextClass();
+              source = audioContext.createMediaElementSource(audio);
+              compressor = audioContext.createDynamicsCompressor();
+              compressor.threshold.value = -23;
+              compressor.knee.value = 20;
+              compressor.ratio.value = 10;
+              compressor.attack.value = 0.004;
+              compressor.release.value = 0.18;
+              makeup = audioContext.createGain();
+              makeup.gain.value = 1.8;
+              source.connect(compressor);
+              compressor.connect(makeup);
+              makeup.connect(audioContext.destination);
+              audio.volume = 1;
+            } else {
+              audio.volume = 0.78;
+            }
+          } catch (_) {
+            audio.volume = 0.78;
+          }
+          audio.addEventListener('ended', cleanup, { once: true });
+          audio.addEventListener('error', cleanup, { once: true });
+          timer = setTimeout(cleanup, 5000);
+          const ready = audioContext?.state === 'suspended' ? audioContext.resume().catch(() => {}) : Promise.resolve();
+          ready.then(() => audio.play()).catch(cleanup);
+        });
+        audioQueue = audioQueue.then(playOne, playOne);
+        return audioQueue;
+      }
+
+      function speak(text, language) {
+        if (!('speechSynthesis' in window)) return Promise.resolve();
+        return new Promise(resolve => {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = language;
+          utterance.rate = language.startsWith('zh') ? 0.88 : 0.82;
+          utterance.volume = 0.72;
+          const voices = window.speechSynthesis.getVoices();
+          const prefix = language.toLowerCase();
+          const voice = voices.find(item => item.lang.toLowerCase() === prefix)
+            || (prefix === 'en-au' ? voices.find(item => item.lang.toLowerCase().startsWith('en-au')) : null)
+            || (prefix === 'en-au' ? voices.find(item => item.lang.toLowerCase().startsWith('en-gb')) : null)
+            || voices.find(item => item.lang.toLowerCase().startsWith(prefix.split('-')[0]));
+          if (voice) utterance.voice = voice;
+          let settled = false;
+          const finish = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
+          const timer = setTimeout(finish, 9000);
+          utterance.onend = finish;
+          utterance.onerror = finish;
+          window.speechSynthesis.speak(utterance);
+        });
+      }
+
+      async function hearAndUnlock() {
+        const request = ++voiceRequest;
+        heardBeforeDrag = false;
+        render();
+        window.speechSynthesis?.cancel();
+        await speak(answer, 'en-AU');
+        if (request !== voiceRequest) return;
+        heardBeforeDrag = true;
+        render();
+      }
+
+      async function playMeaningSequence() {
+        const request = ++voiceRequest;
+        const item = allWords.find(entry => entry.word === answer);
+        window.speechSynthesis?.cancel();
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await speak(answer, 'en-AU');
+        if (request !== voiceRequest) return;
+        await new Promise(resolve => setTimeout(resolve, 250));
+        await speak(item.meaning, 'zh-CN');
+        if (request !== voiceRequest) return;
+      }
+
+      function showMemoryScreen() {
+        const item = allWords.find(entry => entry.word === answer);
+        memoryWord.textContent = answer;
+        memoryWord.className = 'word';
+        memoryWord.replaceChildren(...[...answer].map((letter, index) => {
+          const part = document.createElement('span');
+          part.className = `letter-color-${index % 5}`;
+          part.textContent = letter;
+          return part;
+        }));
+        memoryEmoji.textContent = item.picture;
+        memoryImage.hidden = true;
+        memoryEmoji.hidden = false;
+        memoryImage.onerror = () => { memoryImage.hidden = true; memoryEmoji.hidden = false; };
+        memoryImage.onload = () => { memoryImage.hidden = false; memoryEmoji.hidden = true; };
+        memoryImage.src = `images/${answer}.gif`;
+        puzzleScreen.hidden = true;
+        memoryScreen.hidden = false;
+        playMeaningSequence();
+      }
+
+      function shuffledLetters() {
+        const letters = answer.split('').map((letter, targetIndex) => ({ letter, targetIndex }));
+        // Fisher–Yates shuffle；避免字母数较少时恰好保持原顺序。
+        for (let i = letters.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        if (letters.map(item => item.letter).join('') === answer && letters.length > 1) [letters[0], letters[1]] = [letters[1], letters[0]];
+        return letters;
+      }
+
+      function soundPathFor(piece) {
+        const explicitSound = wordSoundOverrides[answer]?.[piece.targetIndex];
+        if (explicitSound) return phonemeAudio[explicitSound];
+        if (piece.letter === 'u') return phonemeAudio.u_short;
+        return phonicademyAudio(piece.letter);
+      }
+
+      function makeTile(piece) {
+        const tile = document.createElement('div');
+        tile.className = `tile letter-color-${piece.targetIndex % 5}${heardBeforeDrag ? '' : ' locked'}`;
+        tile.textContent = piece.letter;
+        tile.draggable = false;
+        tile.tabIndex = 0;
+        tile.setAttribute('role', 'button');
+        tile.setAttribute('aria-label', heardBeforeDrag ? `Letter ${piece.letter}, draggable` : `Letter ${piece.letter}. Listen first.`);
+        tile.dataset.id = piece.id;
+        tile.addEventListener('pointerdown', event => {
+          if (!heardBeforeDrag || !event.isPrimary || activeDrag) return;
+          event.preventDefault();
+          const preview = document.createElement('div');
+          preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
+          preview.textContent = piece.letter;
+          document.body.append(preview);
+          activeDrag = { id: piece.id, pointerId: event.pointerId, preview };
+          moveDragPreview(event);
+          tile.setPointerCapture(event.pointerId);
+        });
+        tile.addEventListener('pointermove', event => {
+          if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          moveDragPreview(event);
+          document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
+          document.elementFromPoint(event.clientX, event.clientY)?.closest('.slot')?.classList.add('drop-target');
+        });
+        tile.addEventListener('pointerup', event => {
+          if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          const target = document.elementFromPoint(event.clientX, event.clientY);
+          const dropZone = target?.closest('.slot') || target?.closest('#tiles');
+          const id = activeDrag.id;
+          clearDragPreview();
+          applyDrop(id, dropZone);
+        });
+        tile.addEventListener('pointercancel', clearDragPreview);
+        return tile;
+      }
+
+      function moveDragPreview(event) {
+        if (!activeDrag?.preview) return;
+        activeDrag.preview.style.left = `${event.clientX - 34}px`;
+        activeDrag.preview.style.top = `${event.clientY - 37}px`;
+      }
+
+      function clearDragPreview() {
+        if (activeDrag?.preview) activeDrag.preview.remove();
+        activeDrag = null;
+        document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
+      }
+
+      function applyDrop(id, dropZone) {
+        const piece = pieces.find(item => item.id === id);
+        if (!piece || completed || !dropZone) return;
+        if (dropZone === tilesEl) {
+          if (piece.slot !== null) { piece.slot = null; render(); }
+          return;
+        }
+        const index = Number(dropZone.dataset.index);
+        if (piece.targetIndex !== index) return; // 放错位置时字母留在原处。
+        const displaced = pieces.find(item => item.slot === index);
+        if (displaced) displaced.slot = null;
+        piece.slot = index;
+        const letterAudio = play(piece.soundPath);
+        render();
+        if (pieces.every(item => item.slot !== null)) {
+          completed = true;
+          statusEl.textContent = 'Great job!';
+          letterAudio.then(showMemoryScreen);
+        }
+      }
+
+      function render() {
+        slotsEl.replaceChildren();
+        for (let index = 0; index < answer.length; index++) {
+          const slot = document.createElement('div');
+          slot.className = 'slot';
+          slot.dataset.index = index;
+          slot.setAttribute('aria-label', `Letter slot ${index + 1}`);
+          const piece = pieces.find(item => item.slot === index);
+          if (piece) {
+            const tile = makeTile(piece);
+            slot.classList.add('filled', 'correct');
+            slot.append(tile);
+          }
+          slotsEl.append(slot);
+        }
+        tilesEl.replaceChildren();
+        pieces.filter(piece => piece.slot === null).forEach(piece => tilesEl.append(makeTile(piece)));
+      }
+
+      function start() {
+        completed = false;
+        heardBeforeDrag = false;
+        statusEl.textContent = '';
+        puzzleScreen.hidden = false;
+        memoryScreen.hidden = true;
+        wordEl.replaceChildren(...[...answer].map((letter, index) => {
+          const part = document.createElement('span');
+          part.className = `letter-color-${index % 5}`;
+          part.textContent = letter;
+          return part;
+        }));
+        wordEl.setAttribute('aria-label', `Target word: ${answer}`);
+        const item = allWords.find(entry => entry.word === answer);
+        clueEl.textContent = item.vowel === 'Short u'
+          ? `${item.picture}　${item.vowel} sound (as in bus)`
+          : `${item.picture}　${item.vowel} sound`;
+        pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
+        render();
+      }
+      function chooseNextWord() {
+        const choices = allWords.filter(item => item.word !== answer);
+        const next = choices[Math.floor(Math.random() * choices.length)].word;
+        setWord(next);
+        hearAndUnlock();
+      }
+      function setWord(nextWord) {
+        answer = nextWord;
+        wordChoice.value = nextWord;
+        start();
+      }
+      let previousVowel = '';
+      for (const item of allWords) {
+        if (item.vowel !== previousVowel) {
+          const group = document.createElement('optgroup');
+          group.label = item.vowel;
+          wordChoice.append(group);
+          previousVowel = item.vowel;
+        }
+        const option = document.createElement('option');
+        option.value = item.word;
+        option.textContent = `${item.picture} ${item.word}`;
+        wordChoice.lastElementChild.append(option);
+      }
+      wordChoice.addEventListener('change', () => { setWord(wordChoice.value); hearAndUnlock(); });
+      randomWord.addEventListener('click', chooseNextWord);
+      restart.addEventListener('click', chooseNextWord);
+      hearWordButton.addEventListener('click', hearAndUnlock);
+      replayMeaning.addEventListener('click', playMeaningSequence);
+      nextWordButton.addEventListener('click', chooseNextWord);
+      wordChoice.value = answer;
+      start();
+    })();
+  </script>
+</body>
+</html>
