@@ -135,6 +135,9 @@
         { vowel: 'Short u', group: '2-letter words', words: [
           ['up','⬆️','向上'], ['us','👨‍👩‍👧','我们']
         ]},
+        { vowel: 'Christmas', group: 'Christmas words', words: [
+          ['gift','🎁','礼物'], ['tree','🎄','圣诞树'], ['star','⭐','星星'], ['snow','❄️','雪'], ['elf','🧝','小精灵'], ['santa','🎅','圣诞老人'], ['reindeer','🦌','驯鹿'], ['sleigh','🛷','雪橇'], ['snowman','⛄','雪人'], ['bell','🔔','铃铛'], ['lights','💡','彩灯'], ['card','💌','卡片'], ['stocking','🧦','圣诞袜'], ['sock','🧦','袜子'], ['wreath','🌿','花环'], ['angel','👼','天使'], ['candle','🕯️','蜡烛'], ['candy','🍬','糖果'], ['cookie','🍪','饼干'], ['cake','🍰','蛋糕'], ['pudding','🍮','布丁'], ['cracker','🎉','圣诞拉炮'], ['ornament','🎄','圣诞装饰'], ['ribbon','🎀','丝带'], ['bow','🎀','蝴蝶结'], ['toy','🧸','玩具'], ['party','🎉','派对'], ['holly','🌿','冬青'], ['chimney','🏠','烟囱'], ['ham','🍖','火腿']
+        ]},
         { vowel: 'Short a', words: [
           ['cat','🐱','猫'], ['bat','🏏','球棒'], ['hat','🧢','帽子'], ['mat','🧘','垫子'], ['map','🗺️','地图'], ['tap','🚰','水龙头'], ['cap','🧢','帽子'], ['bag','🎒','包'], ['jam','🍓','果酱'], ['man','🧍','男人'], ['pan','🍳','平底锅'], ['can','🥫','罐头'], ['van','🚐','面包车'], ['dad','👨','爸爸'], ['sad','😢','难过']
         ]},
@@ -524,7 +527,9 @@
         }));
         wordEl.setAttribute('aria-label', `Target word: ${answer}`);
         const item = allWords.find(entry => entry.word === answer);
-        clueEl.textContent = item.vowel === 'Short u'
+        clueEl.textContent = item.group === 'Christmas words'
+          ? `${item.picture}　Christmas word`
+          : item.vowel === 'Short u'
           ? `${item.picture}　${item.vowel} sound (as in bus)`
           : `${item.picture}　${item.vowel} sound`;
         pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
