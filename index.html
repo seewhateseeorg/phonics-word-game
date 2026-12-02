@@ -26,7 +26,7 @@
     select, .controls button { min-height:44px; padding:10px 16px; border:1px solid #d7deeb; border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-weight:650; }
     .controls button { border:0; background:#e9efff; color:#315dcc; }
     .slots,.tiles { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; }
-    .slot,.tile { width:68px; height:74px; display:grid; place-items:center; border-radius:18px; font-size:2rem; font-weight:750; }
+    .slot,.tile { min-width:68px; width:auto; padding:0 14px; height:74px; display:grid; place-items:center; border-radius:18px; font-size:2rem; font-weight:750; }
     .slot { border:2px dashed #cbd5e1; background:#f8fafc; }
     .slot.filled { border:2px solid #a9c4ff; background:var(--pale); }
     .slot.correct { border-color:#8bd3b4; background:#e9f8f0; }
@@ -72,7 +72,7 @@
     button { margin-top:10px; padding:11px 20px; border:0; border-radius:999px; background:var(--blue); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
     button:hover { filter:brightness(.95); }
     .slot:focus-visible,.tile:focus-visible,button:focus-visible { outline:3px solid #f5b942; outline-offset:3px; }
-    @media (max-width:420px) { .slot,.tile { width:58px; height:64px; } }
+    @media (max-width:420px) { .slot,.tile { min-width:58px; padding:0 10px; height:64px; } }
     @media (max-width:520px) { .sound-card { grid-template-columns:1fr 1fr; } .sound-card .examples { grid-column:1 / 3; } .sound-card button { grid-column:1 / 3; } }
   </style>
 </head>
@@ -80,8 +80,8 @@
   <main>
     <p class="brand">Sound and Spell <span>1.0</span></p>
     <section id="puzzleScreen" class="puzzle-screen">
-      <h1>Put the letters in place!</h1>
-      <p class="help">Listen to the word, then drag the letters.</p>
+      <h1>Put the sound chunks in place!</h1>
+      <p class="help">Listen to the word, then drag each sound chunk.</p>
       <div class="controls">
         <label for="wordChoice">Choose a word:</label>
         <select id="wordChoice" aria-label="Choose a word"></select>
@@ -91,8 +91,8 @@
       <div class="word" id="word" aria-label="Target word: bus">bus</div>
       <div class="clue" id="clue" aria-hidden="true"></div>
       <button id="hearWord" type="button">🔊 Listen to the word</button>
-      <div class="slots" id="slots" aria-label="Letter slots"></div>
-      <div class="tiles" id="tiles" aria-label="Letters to drag"></div>
+      <div class="slots" id="slots" aria-label="Sound chunk slots"></div>
+      <div class="tiles" id="tiles" aria-label="Sound chunks to drag"></div>
       <p class="status" id="status" aria-live="polite"></p>
       <button id="restart" type="button">🌟 Great work! Next word ➜</button>
     </section>
@@ -260,27 +260,41 @@
       let voiceRequest = 0;
       let activeDrag = null;
 
+      const phonemeAudioCache = new Map();
+      function preloadPhoneme(src) {
+        if (!src) return null;
+        if (!phonemeAudioCache.has(src)) {
+          const audio = new Audio(src);
+          audio.preload = 'auto';
+          audio.volume = 0.78;
+          audio.load();
+          phonemeAudioCache.set(src, audio);
+        }
+        return phonemeAudioCache.get(src);
+      }
+
       function startPhonemeLoop(src) {
-        const audio = new Audio();
-        audio.preload = 'auto';
-        audio.volume = 0.78;
-        audio.loop = true;
+        const audio = preloadPhoneme(src);
         let settle;
         let stopped = false;
         const done = new Promise(resolve => { settle = resolve; });
         const stop = () => {
           if (stopped) return;
           stopped = true;
-          audio.pause();
-          try { audio.currentTime = 0; } catch (_) {}
-          audio.removeAttribute('src');
-          audio.load();
+          if (audio) {
+            audio.pause();
+            try { audio.currentTime = 0; } catch (_) {}
+            audio.loop = false;
+          }
           settle();
         };
-        audio.addEventListener('error', stop, { once: true });
-        audio.src = src;
-        const starting = audio.play();
-        if (starting?.catch) starting.catch(stop);
+        if (audio) {
+          audio.loop = true;
+          const starting = audio.play();
+          if (starting?.catch) starting.catch(stop);
+        } else {
+          settle();
+        }
         return { done, stop };
       }
 
@@ -402,39 +416,60 @@
         puzzleScreen.hidden = false;
       });
 
-      function shuffledLetters() {
-        const letters = answer.split('').map((letter, targetIndex) => ({ letter, targetIndex }));
-        // Fisher–Yates shuffle；避免字母数较少时恰好保持原顺序。
-        for (let i = letters.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [letters[i], letters[j]] = [letters[j], letters[i]];
+      const chunkOverrides = {
+        tree: ['t','r','ee'], star: ['s','t','ar'], snow: ['s','n','ow'], reindeer: ['r','ei','n','d','eer'], sleigh: ['s','l','eigh'],
+        snowman: ['s','n','ow','m','a','n'], bell: ['b','e','ll'], lights: ['l','igh','t','s'], card: ['c','ar','d'], stocking: ['s','t','o','ck','i','ng'],
+        sock: ['s','o','ck'], wreath: ['wr','ea','th'], angel: ['a','n','ge','l'], candle: ['c','a','n','d','l','e'], candy: ['c','a','n','d','y'],
+        cookie: ['c','oo','k','ie'], cake: ['c','a','k','e'], pudding: ['p','u','dd','i','ng'], cracker: ['c','r','a','ck','er'],
+        ornament: ['or','n','a','m','e','n','t'], ribbon: ['r','i','bb','o','n'], bow: ['b','ow'], toy: ['t','oy'], party: ['p','ar','t','y'],
+        holly: ['h','o','ll','y'], chimney: ['ch','i','m','n','ey']
+      };
+      const soundToken = { ll:'l', dd:'d', bb:'b', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', y:'ee', u:'u_short' };
+      function soundChunksForWord(word) {
+        if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
+        const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
+        const chunks = [];
+        for (let i = 0; i < word.length;) {
+          const match = graphemes.find(g => word.startsWith(g, i));
+          const chunk = match || word[i];
+          chunks.push({ chunk, targetIndex: chunks.length });
+          i += chunk.length;
         }
-        if (letters.map(item => item.letter).join('') === answer && letters.length > 1) [letters[0], letters[1]] = [letters[1], letters[0]];
-        return letters;
+        return chunks;
       }
-
+      function shuffledLetters() {
+        const chunks = soundChunksForWord(answer);
+        for (let i = chunks.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chunks[i], chunks[j]] = [chunks[j], chunks[i]];
+        }
+        if (chunks.map(item => item.chunk).join('') === answer && chunks.length > 1) [chunks[0], chunks[1]] = [chunks[1], chunks[0]];
+        return chunks;
+      }
       function soundPathFor(piece) {
         const explicitSound = wordSoundOverrides[answer]?.[piece.targetIndex];
         if (explicitSound) return phonemeAudio[explicitSound];
-        if (piece.letter === 'u') return phonemeAudio.u_short;
-        return phonicademyAudio(piece.letter);
+        const token = soundToken[piece.chunk] || piece.chunk;
+        if (token === 'u_short') return phonemeAudio.u_short;
+        if (piece.chunk === 'e' && /e$/.test(answer) && ['cake','candle'].includes(answer)) return null;
+        return phonicademyAudio(token);
       }
 
       function makeTile(piece) {
         const tile = document.createElement('div');
         tile.className = `tile letter-color-${piece.targetIndex % 5}${heardBeforeDrag ? '' : ' locked'}`;
-        tile.textContent = piece.letter;
+        tile.textContent = piece.chunk;
         tile.draggable = false;
         tile.tabIndex = 0;
         tile.setAttribute('role', 'button');
-        tile.setAttribute('aria-label', heardBeforeDrag ? `Letter ${piece.letter}, draggable` : `Letter ${piece.letter}. Listen first.`);
+        tile.setAttribute('aria-label', heardBeforeDrag ? `Sound chunk ${piece.chunk}, draggable` : `Sound chunk ${piece.chunk}. Listen first.`);
         tile.dataset.id = piece.id;
         tile.addEventListener('pointerdown', event => {
           if (!heardBeforeDrag || !event.isPrimary || activeDrag) return;
           event.preventDefault();
           const preview = document.createElement('div');
           preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
-          preview.textContent = piece.letter;
+          preview.textContent = piece.chunk;
           document.body.append(preview);
           const phonemeAudio = startPhonemeLoop(piece.soundPath);
           activeDrag = { id: piece.id, pointerId: event.pointerId, preview, phonemeAudio };
@@ -496,11 +531,11 @@
 
       function render() {
         slotsEl.replaceChildren();
-        for (let index = 0; index < answer.length; index++) {
+        for (let index = 0; index < pieces.length; index++) {
           const slot = document.createElement('div');
           slot.className = 'slot';
           slot.dataset.index = index;
-          slot.setAttribute('aria-label', `Letter slot ${index + 1}`);
+          slot.setAttribute('aria-label', `Sound chunk slot ${index + 1}`);
           const piece = pieces.find(item => item.slot === index);
           if (piece) {
             const tile = makeTile(piece);
@@ -533,6 +568,7 @@
           ? `${item.picture}　${item.vowel} sound (as in bus)`
           : `${item.picture}　${item.vowel} sound`;
         pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
+        pieces.forEach(piece => preloadPhoneme(piece.soundPath));
         render();
       }
       function chooseNextWord() {
