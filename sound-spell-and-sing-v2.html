@@ -145,20 +145,23 @@
         { vowel: 'Short u', group: '2-letter words', words: [
           ['up','⬆️','向上'], ['us','👨‍👩‍👧','我们']
         ]},
+        { vowel: 'Christmas', group: 'Christmas words', words: [
+          ['gift','🎁','礼物'], ['tree','🎄','圣诞树'], ['star','⭐','星星'], ['snow','❄️','雪'], ['elf','🧝','小精灵'], ['santa','🎅','圣诞老人'], ['reindeer','🦌','驯鹿'], ['sleigh','🛷','雪橇'], ['snowman','⛄','雪人'], ['bell','🔔','铃铛'], ['lights','💡','彩灯'], ['card','💌','卡片'], ['stocking','🧦','圣诞袜'], ['sock','🧦','袜子'], ['wreath','🌿','花环'], ['angel','👼','天使'], ['candle','🕯️','蜡烛'], ['candy','🍬','糖果'], ['cookie','🍪','饼干'], ['cake','🍰','蛋糕'], ['pudding','🍮','布丁'], ['cracker','🎉','圣诞拉炮'], ['ornament','🎄','圣诞装饰'], ['ribbon','🎀','丝带'], ['bow','🎀','蝴蝶结'], ['toy','🧸','玩具'], ['party','🎉','派对'], ['holly','🌿','冬青'], ['chimney','🏠','烟囱'], ['ham','🍖','火腿']
+        ]},
         { vowel: 'Short a', group: 'Four-letter nouns', words: [
-          ['hand','🖐️','手'], ['flag','🚩','旗子'], ['crab','🦀','螃蟹'], ['lamp','💡','灯'], ['camp','🏕️','营地'], ['sand','🏖️','沙子']
+          ['hand','🖐️','手'], ['flag','🚩','旗子'], ['crab','🦀','螃蟹'], ['lamp','💡','灯'], ['camp','🏕️','营地'], ['sand','🏖️','沙子'], ['mask','😷','面具'], ['band','🎸','乐队；带子'], ['raft','🛶','木筏'], ['clam','🦪','蛤蜊'], ['trap','🪤','陷阱'], ['plan','📝','计划'], ['tram','🚋','有轨电车'], ['flap','🪽','翅膀的一部分'], ['slab','🧱','厚石板'], ['gasp','😮','一口气；倒吸气']
         ]},
         { vowel: 'Short e', group: 'Four-letter nouns', words: [
-          ['nest','🪺','鸟巢'], ['tent','⛺','帐篷'], ['desk','🪑','书桌'], ['belt','👖','腰带']
+          ['nest','🪺','鸟巢'], ['tent','⛺','帐篷'], ['desk','🪑','书桌'], ['belt','👖','腰带'], ['stem','🌱','植物的茎'], ['step','👣','脚步'], ['vest','🦺','背心'], ['pest','🐜','害虫'], ['mitt','🧤','连指手套'], ['sled','🛷','雪橇'], ['test','📝','测验'], ['doll','🪆','娃娃'], ['mess','🧹','杂乱']
         ]},
         { vowel: 'Short i', group: 'Four-letter nouns', words: [
-          ['milk','🥛','牛奶'], ['gift','🎁','礼物']
+          ['milk','🥛','牛奶'], ['silk','🧵','丝绸'], ['disk','💿','光盘'], ['list','📋','清单'], ['twig','🌿','小树枝'], ['skin','👋','皮肤'], ['clip','📎','夹子'], ['mint','🌿','薄荷糖'], ['hill','⛰️','小山'], ['fist','✊','拳头'], ['grip','✊','握力'], ['drip','💧','一滴水'], ['slip','📄','纸条'], ['pill','💊','药片']
         ]},
         { vowel: 'Short o', group: 'Four-letter nouns', words: [
-          ['frog','🐸','青蛙']
+          ['frog','🐸','青蛙'], ['pond','🦆','池塘'], ['spot','🔴','斑点'], ['stop','🛑','停止标志'], ['crop','🌾','庄稼'], ['blob','🟣','一团；一滴'], ['drop','💧','一滴'], ['clog','👞','木底鞋'], ['slot','🕳️','狭槽'], ['moss','🌿','苔藓'], ['boss','🧑‍💼','老板']
         ]},
         { vowel: 'Short u', group: 'Four-letter nouns', words: [
-          ['drum','🥁','鼓'], ['plum','🟣','李子']
+          ['drum','🥁','鼓'], ['plum','🟣','李子'], ['slug','🐌','蛞蝓'], ['plug','🔌','插头'], ['club','🏏','球棒；俱乐部'], ['lump','🟤','小块'], ['bump','🟠','凸起'], ['jump','⬆️','跳跃'], ['dust','🌫️','灰尘'], ['rust','🟠','锈'], ['gulp','🥤','一大口']
         ]},
         { vowel: 'Short a', words: [
           ['cat','🐱','猫'], ['bat','🏏','球棒'], ['hat','🧢','帽子'], ['mat','🧘','垫子'], ['map','🗺️','地图'], ['tap','🚰','水龙头'], ['cap','🧢','帽子'], ['bag','🎒','包'], ['jam','🍓','果酱'], ['man','🧍','男人'], ['pan','🍳','平底锅'], ['can','🥫','罐头'], ['van','🚐','面包车'], ['dad','👨','爸爸'], ['sad','😢','难过']
@@ -657,7 +660,9 @@
         }));
         wordEl.setAttribute('aria-label', `Target word: ${answer}`);
         const item = allWords.find(entry => entry.word === answer);
-        clueEl.textContent = item.vowel === 'Short u'
+        clueEl.textContent = item.group === 'Christmas words'
+          ? `${item.picture}　Christmas word`
+          : item.vowel === 'Short u'
           ? `${item.picture}　${item.vowel} sound (as in bus)`
           : `${item.picture}　${item.vowel} sound`;
         pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
