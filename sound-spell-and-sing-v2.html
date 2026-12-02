@@ -100,7 +100,7 @@
       <div class="clue" id="clue" aria-hidden="true"></div>
       <button id="hearWord" type="button">🔊 Listen to the word</button>
       <button id="singWord" type="button">🎵 Sing it!</button>
-      <p id="songLyric" class="song-lyric" hidden></p>
+      <p id="songInfo" class="song-lyric" hidden></p>
       <div class="slots" id="slots" aria-label="Letter slots"></div>
       <div class="tiles" id="tiles" aria-label="Letters to drag"></div>
       <p class="status" id="status" aria-live="polite"></p>
@@ -127,7 +127,7 @@
       <div id="soundList" class="sound-list"></div>
       <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
     </section>
-    <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a><br>Bus song melody: Alexander, <a href="https://orangefreesounds.com/wheels-bus/" target="_blank" rel="noopener">Orange Free Sounds</a>, CC BY-NC 4.0</footer>
+    <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a><br>Hot Cross Buns melody: CambridgeBayWeather, <a href="https://commons.wikimedia.org/wiki/File:Hot_Cross_Buns.ogg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.<br>Three Blind Mice melody: CambridgeBayWeather, <a href="https://commons.wikimedia.org/wiki/File:Three_Blind_Mice.ogg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</footer>
     <p class="version-link"><a href="./index.html">Open the original version</a></p>
   </main>
   <script>
@@ -233,7 +233,7 @@
       const replayMeaning = document.querySelector('#replayMeaning');
       const nextWordButton = document.querySelector('#nextWord');
       const singWordButton = document.querySelector('#singWord');
-      const songLyric = document.querySelector('#songLyric');
+      const songInfo = document.querySelector('#songInfo');
       const starCountEl = document.querySelector('#starCount');
       const streakCountEl = document.querySelector('#streakCount');
       const lessonScreen = document.querySelector('#lessonScreen');
@@ -249,6 +249,11 @@
       let voiceRequest = 0;
       let audioContext = null;
       let songAudio = null;
+      const nurseryTracks = {
+        hot: { title: 'Hot Cross Buns', url: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Hot_Cross_Buns.ogg' },
+        red: { title: 'Hot Cross Buns', url: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Hot_Cross_Buns.ogg' },
+        run: { title: 'Three Blind Mice', url: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Three_Blind_Mice.ogg' }
+      };
       let activeDrag = null;
       let stars = 0;
       let streak = 0;
@@ -361,15 +366,20 @@
         window.speechSynthesis?.cancel();
         songAudio?.pause();
         songAudio = null;
-        if (answer === 'bus') {
-          songAudio = new Audio('https://orangefreesounds.com/wp-content/uploads/2014/10/The-wheels-on-the-bus.mp3');
+        const track = nurseryTracks[answer];
+        if (track) {
+          songAudio = new Audio(track.url);
           songAudio.preload = 'none';
           songAudio.volume = 0.55;
           try {
             await songAudio.play();
           } catch (_) {
-            statusEl.textContent = 'The song melody could not load. Please try again.';
+            statusEl.textContent = `The ${track.title} melody could not load. Please try again.`;
           }
+          return;
+        }
+        if (answer === 'bus') {
+          statusEl.textContent = 'No cleared song melody is available for this word yet.';
           return;
         }
         await playJingle();
@@ -589,8 +599,9 @@
         songAudio?.pause();
         songAudio = null;
         statusEl.textContent = '';
-        songLyric.hidden = answer !== 'bus';
-        songLyric.textContent = answer === 'bus' ? '🚌 “The wheels on the bus go round and round.”' : '';
+        const track = nurseryTracks[answer];
+        songInfo.hidden = !track && answer !== 'bus';
+        songInfo.textContent = track ? `🎶 ${track.title} melody` : 'No cleared song melody for this word yet.';
         puzzleScreen.hidden = false;
         memoryScreen.hidden = true;
         wordEl.replaceChildren(...[...answer].map((letter, index) => {
