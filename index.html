@@ -123,6 +123,18 @@
   <script>
     (() => {
       const wordSets = [
+        { vowel: 'Short a', group: '2-letter words', words: [
+          ['at','📍','在；位于'], ['am','🙋','“I am”里的“是”'], ['an','1️⃣','一个（用于元音开头的名词前）']
+        ]},
+        { vowel: 'Short i', group: '2-letter words', words: [
+          ['if','❔','如果'], ['in','📦','在里面'], ['is','🙂','是'], ['it','🧸','它']
+        ]},
+        { vowel: 'Short o', group: '2-letter words', words: [
+          ['on','⬆️','在上面'], ['ox','🐂','公牛']
+        ]},
+        { vowel: 'Short u', group: '2-letter words', words: [
+          ['up','⬆️','向上'], ['us','👨‍👩‍👧','我们']
+        ]},
         { vowel: 'Short a', words: [
           ['cat','🐱','猫'], ['bat','🏏','球棒'], ['hat','🧢','帽子'], ['mat','🧘','垫子'], ['map','🗺️','地图'], ['tap','🚰','水龙头'], ['cap','🧢','帽子'], ['bag','🎒','包'], ['jam','🍓','果酱'], ['man','🧍','男人'], ['pan','🍳','平底锅'], ['can','🥫','罐头'], ['van','🚐','面包车'], ['dad','👨','爸爸'], ['sad','😢','难过']
         ]},
@@ -139,8 +151,18 @@
           ['bus','🚌','公交车'], ['sun','☀️','太阳'], ['cup','🥤','杯子'], ['mud','🟤','泥'], ['mum','👩','妈妈'], ['run','🏃','跑'], ['bug','🐞','小虫']
         ]}
       ];
-      const allWords = wordSets.flatMap(set => set.words.map(([word, picture, meaning]) => ({ word, picture, meaning, vowel: set.vowel })));
+      const allWords = wordSets.flatMap(set => set.words.map(([word, picture, meaning]) => ({ word, picture, meaning, vowel: set.vowel, group: set.group || set.vowel })));
       const soundLessons = [
+        {
+          id: 'two-letter-vc', title: 'Two-letter words: short vowels',
+          rule: 'A two-letter word can have a vowel followed by a consonant (VC). The vowel often uses its short sound, as in at, in, on and up.',
+          sounds: [
+            { letters: 'a', ipa: '/æ/', pattern: 'at', examples: ['at', 'am', 'an'] },
+            { letters: 'i', ipa: '/ɪ/', pattern: 'in', examples: ['if', 'in', 'it'] },
+            { letters: 'o', ipa: '/ɔ/', pattern: 'on', examples: ['on', 'ox'] },
+            { letters: 'u', ipa: '/ɐ/ (often /ʌ/)', pattern: 'up', examples: ['up', 'us'] }
+          ]
+        },
         {
           id: 'short-vowels', title: 'Short vowels in CVC words',
           rule: 'One vowel between consonants often uses a short vowel sound. CVC means consonant–vowel–consonant, like cat.',
@@ -521,11 +543,11 @@
       }
       let previousVowel = '';
       for (const item of allWords) {
-        if (item.vowel !== previousVowel) {
+        if (item.group !== previousVowel) {
           const group = document.createElement('optgroup');
-          group.label = item.vowel;
+          group.label = item.group;
           wordChoice.append(group);
-          previousVowel = item.vowel;
+          previousVowel = item.group;
         }
         const option = document.createElement('option');
         option.value = item.word;
