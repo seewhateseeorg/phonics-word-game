@@ -13,6 +13,7 @@
     .brand span { display:inline-block; margin-left:6px; padding:4px 8px; border-radius:999px; background:#fff0cb; color:#92600c; letter-spacing:.04em; }
     h1 { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
     .help { margin:0; color:var(--muted); }
+    .song-lyric { margin:10px auto 0; color:#526b9f; font-size:1rem; font-weight:700; line-height:1.45; }
     .word { margin:30px 0 22px; font-size:clamp(2.4rem,10vw,4rem); font-weight:800; letter-spacing:.12em; color:var(--blue); }
     .clue { min-height:32px; margin:-16px 0 18px; color:var(--muted); font-size:1.35rem; }
     .letter-color-0 { color:#f06475; font-family:"Trebuchet MS",sans-serif; }
@@ -99,6 +100,7 @@
       <div class="clue" id="clue" aria-hidden="true"></div>
       <button id="hearWord" type="button">🔊 Listen to the word</button>
       <button id="singWord" type="button">🎵 Sing it!</button>
+      <p id="songLyric" class="song-lyric" hidden></p>
       <div class="slots" id="slots" aria-label="Letter slots"></div>
       <div class="tiles" id="tiles" aria-label="Letters to drag"></div>
       <p class="status" id="status" aria-live="polite"></p>
@@ -125,7 +127,7 @@
       <div id="soundList" class="sound-list"></div>
       <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
     </section>
-    <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
+    <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a><br>Bus song melody: Alexander, <a href="https://orangefreesounds.com/wheels-bus/" target="_blank" rel="noopener">Orange Free Sounds</a>, CC BY-NC 4.0</footer>
     <p class="version-link"><a href="./index.html">Open the original version</a></p>
   </main>
   <script>
@@ -231,6 +233,7 @@
       const replayMeaning = document.querySelector('#replayMeaning');
       const nextWordButton = document.querySelector('#nextWord');
       const singWordButton = document.querySelector('#singWord');
+      const songLyric = document.querySelector('#songLyric');
       const starCountEl = document.querySelector('#starCount');
       const streakCountEl = document.querySelector('#streakCount');
       const lessonScreen = document.querySelector('#lessonScreen');
@@ -245,6 +248,7 @@
       let heardBeforeDrag = false;
       let voiceRequest = 0;
       let audioContext = null;
+      let songAudio = null;
       let activeDrag = null;
       let stars = 0;
       let streak = 0;
@@ -355,6 +359,19 @@
 
       async function singWord() {
         window.speechSynthesis?.cancel();
+        songAudio?.pause();
+        songAudio = null;
+        if (answer === 'bus') {
+          songAudio = new Audio('https://orangefreesounds.com/wp-content/uploads/2014/10/The-wheels-on-the-bus.mp3');
+          songAudio.preload = 'none';
+          songAudio.volume = 0.55;
+          try {
+            await songAudio.play();
+          } catch (_) {
+            statusEl.textContent = 'The song melody could not load. Please try again.';
+          }
+          return;
+        }
         await playJingle();
         await speak(answer, 'en-AU');
       }
@@ -569,7 +586,11 @@
       function start() {
         completed = false;
         heardBeforeDrag = false;
+        songAudio?.pause();
+        songAudio = null;
         statusEl.textContent = '';
+        songLyric.hidden = answer !== 'bus';
+        songLyric.textContent = answer === 'bus' ? '🚌 “The wheels on the bus go round and round.”' : '';
         puzzleScreen.hidden = false;
         memoryScreen.hidden = true;
         wordEl.replaceChildren(...[...answer].map((letter, index) => {
