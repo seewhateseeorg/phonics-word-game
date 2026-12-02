@@ -337,27 +337,41 @@
         throwConfetti();
       }
 
+      const phonemeAudioCache = new Map();
+      function preloadPhoneme(src) {
+        if (!src) return null;
+        if (!phonemeAudioCache.has(src)) {
+          const audio = new Audio(src);
+          audio.preload = 'auto';
+          audio.volume = 0.78;
+          audio.load();
+          phonemeAudioCache.set(src, audio);
+        }
+        return phonemeAudioCache.get(src);
+      }
+
       function startPhonemeLoop(src) {
-        const audio = new Audio();
-        audio.preload = 'auto';
-        audio.volume = 0.78;
-        audio.loop = true;
+        const audio = preloadPhoneme(src);
         let settle;
         let stopped = false;
         const done = new Promise(resolve => { settle = resolve; });
         const stop = () => {
           if (stopped) return;
           stopped = true;
-          audio.pause();
-          try { audio.currentTime = 0; } catch (_) {}
-          audio.removeAttribute('src');
-          audio.load();
+          if (audio) {
+            audio.pause();
+            try { audio.currentTime = 0; } catch (_) {}
+            audio.loop = false;
+          }
           settle();
         };
-        audio.addEventListener('error', stop, { once: true });
-        audio.src = src;
-        const starting = audio.play();
-        if (starting?.catch) starting.catch(stop);
+        if (audio) {
+          audio.loop = true;
+          const starting = audio.play();
+          if (starting?.catch) starting.catch(stop);
+        } else {
+          settle();
+        }
         return { done, stop };
       }
 
@@ -666,6 +680,7 @@
           ? `${item.picture}　${item.vowel} sound (as in bus)`
           : `${item.picture}　${item.vowel} sound`;
         pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
+        pieces.forEach(piece => preloadPhoneme(piece.soundPath));
         render();
       }
       function chooseNextWord() {
