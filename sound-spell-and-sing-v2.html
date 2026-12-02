@@ -52,6 +52,8 @@
     .lesson-screen[hidden] { display:none; }
     .lesson-screen { text-align:left; }
     .lesson-screen h1,.lesson-screen .lesson-intro { text-align:center; }
+    .lesson-topbar { display:flex; justify-content:flex-start; margin:-8px 0 8px; }
+    .lesson-home { width:48px; height:48px; display:grid; place-items:center; margin:0; padding:0; border-radius:15px; background:#e9efff; color:#315dcc; font-size:1.4rem; }
     .lesson-controls { display:flex; justify-content:center; margin:20px 0; }
     .lesson-controls select { width:min(100%,360px); min-height:48px; padding:10px 14px; border:1px solid #d7deeb; border-radius:14px; background:#fff; color:var(--ink); font:inherit; }
     .lesson-rule { padding:16px; border-radius:18px; background:#f7f9fc; }
@@ -115,13 +117,13 @@
       </div>
     </section>
     <section id="lessonScreen" class="lesson-screen" hidden>
+      <div class="lesson-topbar"><button id="backToGame" class="lesson-home" type="button" aria-label="Back to spelling" title="Back to spelling">🏠</button></div>
       <h1>Sound rules &amp; IPA</h1>
       <p class="help lesson-intro">Choose a pattern, then listen to the example words.</p>
       <div class="lesson-controls"><select id="lessonChoice" aria-label="Choose a sound rule"></select></div>
       <div id="lessonRule" class="lesson-rule"></div>
       <div id="soundList" class="sound-list"></div>
       <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
-      <div class="lesson-actions"><button id="backToGame" type="button">⬅ Back to words</button></div>
     </section>
     <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
     <p class="version-link"><a href="./index.html">Open the original version</a></p>
@@ -243,7 +245,6 @@
       let heardBeforeDrag = false;
       let voiceRequest = 0;
       let audioContext = null;
-      let audioQueue = Promise.resolve();
       let activeDrag = null;
       let stars = 0;
       let streak = 0;
@@ -279,51 +280,28 @@
         throwConfetti();
       }
 
-      function play(src) {
-        const playOne = () => new Promise(resolve => {
-          const audio = new Audio(src);
-          audio.preload = 'auto';
-          let finished = false;
-          let timer;
-          const cleanup = () => {
-            if (finished) return;
-            finished = true;
-            clearTimeout(timer);
-            try { source?.disconnect(); compressor?.disconnect(); makeup?.disconnect(); } catch (_) {}
-            resolve();
-          };
-          let source, compressor, makeup;
-          try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (AudioContextClass) {
-              audioContext ||= new AudioContextClass();
-              source = audioContext.createMediaElementSource(audio);
-              compressor = audioContext.createDynamicsCompressor();
-              compressor.threshold.value = -23;
-              compressor.knee.value = 20;
-              compressor.ratio.value = 10;
-              compressor.attack.value = 0.004;
-              compressor.release.value = 0.18;
-              makeup = audioContext.createGain();
-              makeup.gain.value = 1.8;
-              source.connect(compressor);
-              compressor.connect(makeup);
-              makeup.connect(audioContext.destination);
-              audio.volume = 1;
-            } else {
-              audio.volume = 0.78;
-            }
-          } catch (_) {
-            audio.volume = 0.78;
-          }
-          audio.addEventListener('ended', cleanup, { once: true });
-          audio.addEventListener('error', cleanup, { once: true });
-          timer = setTimeout(cleanup, 5000);
-          const ready = audioContext?.state === 'suspended' ? audioContext.resume().catch(() => {}) : Promise.resolve();
-          ready.then(() => audio.play()).catch(cleanup);
-        });
-        audioQueue = audioQueue.then(playOne, playOne);
-        return audioQueue;
+      function startPhonemeLoop(src) {
+        const audio = new Audio();
+        audio.preload = 'auto';
+        audio.volume = 0.78;
+        audio.loop = true;
+        let settle;
+        let stopped = false;
+        const done = new Promise(resolve => { settle = resolve; });
+        const stop = () => {
+          if (stopped) return;
+          stopped = true;
+          audio.pause();
+          try { audio.currentTime = 0; } catch (_) {}
+          audio.removeAttribute('src');
+          audio.load();
+          settle();
+        };
+        audio.addEventListener('error', stop, { once: true });
+        audio.src = src;
+        const starting = audio.play();
+        if (starting?.catch) starting.catch(stop);
+        return { done, stop };
       }
 
       function speak(text, language) {
@@ -510,17 +488,8 @@
           preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
           preview.textContent = piece.letter;
           document.body.append(preview);
-          activeDrag = {
-            id: piece.id, pointerId: event.pointerId, preview,
-            soundPromise: null, soundPlaying: true, repeatTimer: null
-          };
-          const drag = activeDrag;
-          drag.soundPromise = play(piece.soundPath).then(() => { drag.soundPlaying = false; });
-          drag.repeatTimer = setInterval(() => {
-            if (activeDrag !== drag || drag.soundPlaying) return;
-            drag.soundPlaying = true;
-            drag.soundPromise = play(piece.soundPath).then(() => { drag.soundPlaying = false; });
-          }, 280);
+          const phonemeAudio = startPhonemeLoop(piece.soundPath);
+          activeDrag = { id: piece.id, pointerId: event.pointerId, preview, phonemeAudio };
           moveDragPreview(event);
           tile.setPointerCapture(event.pointerId);
         });
@@ -536,9 +505,9 @@
           event.preventDefault();
           const target = document.elementFromPoint(event.clientX, event.clientY);
           const dropZone = target?.closest('.slot') || target?.closest('#tiles');
-          const { id, soundPromise } = activeDrag;
+          const { id, phonemeAudio } = activeDrag;
           clearDragPreview();
-          applyDrop(id, dropZone, soundPromise);
+          applyDrop(id, dropZone, phonemeAudio.done);
         });
         tile.addEventListener('pointercancel', clearDragPreview);
         return tile;
@@ -551,7 +520,7 @@
       }
 
       function clearDragPreview() {
-        if (activeDrag?.repeatTimer) clearInterval(activeDrag.repeatTimer);
+        if (activeDrag?.phonemeAudio) activeDrag.phonemeAudio.stop();
         if (activeDrag?.preview) activeDrag.preview.remove();
         activeDrag = null;
         document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
