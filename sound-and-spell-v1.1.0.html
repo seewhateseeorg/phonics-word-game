@@ -359,30 +359,33 @@
       const talkScenes = [
         { title: 'Arriving at kindy', steps: [
           { prompt: 'Good morning!', promptMeaning: '早上好！', choices: [
-            { text: 'Good morning!', meaning: '早上好！' }, { text: 'Good night!', meaning: '晚安！' }
-          ], correct: 0 },
+            { icon: '🌞', text: 'Good morning!', meaning: '早上好！' }, { icon: '👋', text: 'Hi! Good morning!', meaning: '嗨！早上好！' }
+          ] },
           { prompt: 'How are you?', promptMeaning: '你好吗？', choices: [
-            { text: 'I am a teacher.', meaning: '我是一位老师。' }, { text: 'I’m good, thank you!', meaning: '我很好，谢谢你！' }
-          ], correct: 1 },
+            { icon: '🙂', text: 'I’m good, thank you!', meaning: '我很好，谢谢你！' }, { icon: '😄', text: 'I’m happy today!', meaning: '我今天很开心！' }
+          ] },
           { prompt: 'Would you like to play?', promptMeaning: '你想一起玩吗？', choices: [
-            { text: 'Yes, please!', meaning: '好呀！' }, { text: 'Good morning!', meaning: '早上好！' }
-          ], correct: 0 }
+            { icon: '🎉', text: 'Yes, please!', meaning: '好呀！' }, { icon: '🤝', text: 'Sure, let’s play!', meaning: '当然，我们一起玩吧！' }
+          ] },
+          { prompt: 'What shall we play?', promptMeaning: '我们玩什么呢？', choices: [
+            { icon: '🧱', text: 'Let’s build with blocks!', meaning: '我们来搭积木吧！' }, { icon: '🪆', text: 'Let’s play with dolls!', meaning: '我们来玩娃娃吧！' }
+          ] }
         ]},
         { title: 'At play time', steps: [
           { prompt: 'Do you want to play?', promptMeaning: '你想玩吗？', choices: [
-            { text: 'Yes, let’s play!', meaning: '好呀，我们一起玩！' }, { text: 'I’m going to bed.', meaning: '我要去睡觉了。' }
-          ], correct: 0 },
+            { icon: '😃', text: 'Yes, let’s play!', meaning: '好呀，我们一起玩！' }, { icon: '🧸', text: 'That sounds fun!', meaning: '听起来很有趣！' }
+          ] },
           { prompt: 'What shall we play?', promptMeaning: '我们玩什么呢？', choices: [
-            { text: 'Let’s build a tower!', meaning: '我们来搭积木吧！' }, { text: 'Good night!', meaning: '晚安！' }
-          ], correct: 0 }
+            { icon: '🧱', text: 'Let’s build with blocks!', meaning: '我们来搭积木吧！' }, { icon: '🪆', text: 'Let’s play with dolls!', meaning: '我们来玩娃娃吧！' }
+          ] }
         ]},
         { title: 'At snack time', steps: [
           { prompt: 'Would you like an apple?', promptMeaning: '你想吃一个苹果吗？', choices: [
-            { text: 'Yes, please.', meaning: '好的，谢谢。' }, { text: 'See you tomorrow!', meaning: '明天见！' }
-          ], correct: 0 },
+            { icon: '🍎', text: 'Yes, please!', meaning: '好的，谢谢！' }, { icon: '😋', text: 'Yes, that sounds yummy!', meaning: '好呀，听起来很好吃！' }
+          ] },
           { prompt: 'Here you are.', promptMeaning: '给你。', choices: [
-            { text: 'Thank you!', meaning: '谢谢你！' }, { text: 'I am a dinosaur.', meaning: '我是一只恐龙。' }
-          ], correct: 0 }
+            { icon: '😊', text: 'Thank you!', meaning: '谢谢你！' }, { icon: '💛', text: 'Thanks so much!', meaning: '非常感谢！' }
+          ] }
         ]}
       ];
       let activeTalkScene = 0;
@@ -414,15 +417,11 @@
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'talk-option';
-          button.textContent = choice.text;
+          button.textContent = `${choice.icon}　${choice.text}`;
           button.addEventListener('click', async () => {
             if (selectedTalkExchange) return;
-            if (index !== exchange.correct) {
-              talkStatus.textContent = 'Have another go — you can do it!';
-              return;
-            }
             selectedTalkExchange = { prompt: exchange.prompt, promptMeaning: exchange.promptMeaning, reply: choice.text, replyMeaning: choice.meaning };
-            talkStatus.textContent = 'Lovely talking!';
+            talkStatus.textContent = 'Lovely choice! Both answers are great.';
             [...talkOptions.querySelectorAll('button')].forEach(option => { option.disabled = true; });
             hearExchangeButton.hidden = false;
             nextTalkButton.hidden = false;
