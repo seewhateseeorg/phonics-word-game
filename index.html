@@ -428,8 +428,17 @@
           preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
           preview.textContent = piece.letter;
           document.body.append(preview);
-          const soundPromise = play(piece.soundPath);
-          activeDrag = { id: piece.id, pointerId: event.pointerId, preview, soundPromise };
+          activeDrag = {
+            id: piece.id, pointerId: event.pointerId, preview,
+            soundPromise: null, soundPlaying: true, repeatTimer: null
+          };
+          const drag = activeDrag;
+          drag.soundPromise = play(piece.soundPath).then(() => { drag.soundPlaying = false; });
+          drag.repeatTimer = setInterval(() => {
+            if (activeDrag !== drag || drag.soundPlaying) return;
+            drag.soundPlaying = true;
+            drag.soundPromise = play(piece.soundPath).then(() => { drag.soundPlaying = false; });
+          }, 280);
           moveDragPreview(event);
           tile.setPointerCapture(event.pointerId);
         });
@@ -460,6 +469,7 @@
       }
 
       function clearDragPreview() {
+        if (activeDrag?.repeatTimer) clearInterval(activeDrag.repeatTimer);
         if (activeDrag?.preview) activeDrag.preview.remove();
         activeDrag = null;
         document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
