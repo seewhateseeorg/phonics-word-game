@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound and Spell 1.1.0</title>
+  <style>
+    :root { color-scheme: light; --ink:#24324a; --muted:#718096; --blue:#4778f5; --pale:#edf3ff; --green:#16845b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:linear-gradient(145deg,#f4f7ff,#e9f8f3); color:var(--ink); font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif; }
+    main { width:min(720px,100%); padding:clamp(24px,6vw,48px); border-radius:28px; background:#fff; box-shadow:0 20px 60px #3045681a; text-align:center; }
+    .brand { margin:0 0 18px; color:#536985; font-size:.9rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .brand span { display:inline-block; margin-left:6px; padding:4px 8px; border-radius:999px; background:#fff0cb; color:#92600c; letter-spacing:.04em; }
+    .version-link { margin:10px 0 0; font-size:.85rem; }
+    .version-link a { color:#526b9f; }
+    h1 { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
+    .help { margin:0; color:var(--muted); }
+    .word { margin:30px 0 22px; font-size:clamp(2.4rem,10vw,4rem); font-weight:800; letter-spacing:.12em; color:var(--blue); }
+    .clue { min-height:32px; margin:-16px 0 18px; color:var(--muted); font-size:1.35rem; }
+    .letter-color-0 { color:#f06475; font-family:"Trebuchet MS",sans-serif; }
+    .letter-color-1 { color:#4778f5; font-family:Georgia,serif; }
+    .letter-color-2 { color:#19a77a; font-family:"Arial Rounded MT Bold",system-ui,sans-serif; }
+    .letter-color-3 { color:#f29b38; font-family:"Comic Sans MS",cursive; }
+    .letter-color-4 { color:#9a62d4; font-family:Verdana,sans-serif; }
+    .controls { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; margin:22px 0 4px; }
+    select, .controls button { min-height:44px; padding:10px 16px; border:1px solid #d7deeb; border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-weight:650; }
+    .controls button { border:0; background:#e9efff; color:#315dcc; }
+    .slots,.tiles { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; }
+    .slot,.tile { min-width:68px; width:auto; padding:0 14px; height:74px; display:grid; place-items:center; border-radius:18px; font-size:2rem; font-weight:750; }
+    .slot { border:2px dashed #cbd5e1; background:#f8fafc; }
+    .slot.filled { border:2px solid #a9c4ff; background:var(--pale); }
+    .slot.correct { border-color:#8bd3b4; background:#e9f8f0; }
+    .tiles { min-height:94px; margin-top:22px; padding:10px; border-radius:18px; background:#f7f9fc; }
+    .tile { border:0; background:#fff; color:var(--ink); box-shadow:0 4px 12px #24324a14; cursor:grab; touch-action:none; user-select:none; }
+    .tile:active { cursor:grabbing; }
+    .tile.dragging { opacity:.4; }
+    .tile.locked { cursor:default; opacity:.62; }
+    .tile.letter-color-0 { color:#f06475; font-size:2.15rem; }
+    .tile.letter-color-1 { color:#4778f5; font-size:2.15rem; }
+    .tile.letter-color-2 { color:#19a77a; font-size:2.15rem; }
+    .tile.letter-color-3 { color:#f29b38; font-size:2.15rem; }
+    .tile.letter-color-4 { color:#9a62d4; font-size:2.15rem; }
+    .memory-screen[hidden],.puzzle-screen[hidden] { display:none; }
+    .memory-screen { padding:12px 0 4px; }
+    .memory-art { width:min(340px,78vw); aspect-ratio:1; display:grid; place-items:center; margin:20px auto; border-radius:28px; background:linear-gradient(145deg,#f2f7ff,#eefaf5); overflow:hidden; }
+    .memory-art img { width:100%; height:100%; object-fit:contain; }
+    .memory-emoji { font-size:clamp(8rem,35vw,13rem); animation:happy-bounce 1.2s ease-in-out infinite; }
+    @keyframes happy-bounce { 0%,100% { transform:translateY(2px) rotate(-2deg); } 50% { transform:translateY(-10px) rotate(2deg); } }
+    .memory-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+    .credits { margin:22px 0 0; color:#718096; font-size:.8rem; }
+    .credits a { color:#526b9f; }
+    .lesson-screen[hidden] { display:none; }
+    .lesson-screen { text-align:left; }
+    .lesson-screen h1,.lesson-screen .lesson-intro { text-align:center; }
+    .lesson-topbar { display:flex; justify-content:flex-start; margin:-8px 0 8px; }
+    .lesson-home { width:48px; height:48px; display:grid; place-items:center; margin:0; padding:0; border-radius:15px; background:#e9efff; color:#315dcc; font-size:1.4rem; }
+    .lesson-controls { display:flex; justify-content:center; margin:20px 0; }
+    .lesson-controls select { width:min(100%,360px); min-height:48px; padding:10px 14px; border:1px solid #d7deeb; border-radius:14px; background:#fff; color:var(--ink); font:inherit; }
+    .lesson-rule { padding:16px; border-radius:18px; background:#f7f9fc; }
+    .lesson-rule h2 { margin:0 0 6px; font-size:1.25rem; }
+    .lesson-rule p { color:var(--muted); line-height:1.45; }
+    .sound-list { display:grid; gap:10px; }
+    .sound-card { display:grid; grid-template-columns:minmax(52px,.55fr) minmax(70px,.65fr) minmax(90px,.7fr) 1.4fr auto; align-items:center; gap:8px; padding:12px; border:1px solid #e5eaf2; border-radius:14px; background:#fff; }
+    .sound-card strong { font-size:1.15rem; color:var(--blue); }
+    .sound-card .examples { color:var(--muted); }
+    .sound-card button { margin:0; padding:9px 12px; white-space:nowrap; }
+    .lesson-note { margin:14px 0; color:var(--muted); font-size:.9rem; line-height:1.5; }
+    .lesson-actions { display:flex; justify-content:center; margin-top:16px; }
+    .drag-preview { position:fixed; z-index:9999; pointer-events:none; opacity:.94; transform:scale(1.06); box-shadow:0 12px 30px #24324a35; }
+    .slot.drop-target { border-color:var(--blue); background:#e5edff; }
+    .mode-tabs { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:16px 0 22px; }
+    .mode-tabs button { margin:0; background:#edf2ff; color:#315dcc; }
+    .mode-tabs button[aria-pressed="true"] { background:#4778f5; color:#fff; }
+    .talk-screen[hidden] { display:none; }
+    .talk-scene { overflow:hidden; width:min(100%,560px); margin:18px auto; border-radius:24px; background:linear-gradient(180deg,#e6f6ff 0 57%,#d8f0cb 57%); }
+    .talk-scene svg { display:block; width:100%; height:auto; }
+    .talk-card { width:min(100%,560px); margin:0 auto; padding:22px; border-radius:22px; background:#f7f9fc; text-align:left; }
+    .talk-step { color:#61718a; font-weight:700; }
+    .talk-prompt { margin:12px 0; padding:16px; border-radius:18px 18px 18px 4px; background:#fff; font-size:1.35rem; font-weight:800; }
+    .talk-options { display:grid; gap:10px; }
+    .talk-option { width:100%; margin:0; border-radius:16px; background:#e9efff; color:#24324a; text-align:left; }
+    .talk-option:disabled { opacity:.75; }
+    .talk-status { min-height:28px; margin:14px 0 4px; color:#16845b; font-weight:750; }
+    .talk-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .talk-actions button { margin:0; }
+    .status { min-height:32px; margin:18px 0 0; color:var(--green); font-weight:750; font-size:1.2rem; }
+    button { margin-top:10px; padding:11px 20px; border:0; border-radius:999px; background:var(--blue); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+    button:hover { filter:brightness(.95); }
+    .slot:focus-visible,.tile:focus-visible,button:focus-visible { outline:3px solid #f5b942; outline-offset:3px; }
+    @media (max-width:420px) { .slot,.tile { min-width:58px; padding:0 10px; height:64px; } }
+    @media (max-width:520px) { .sound-card { grid-template-columns:1fr 1fr; } .sound-card .examples { grid-column:1 / 3; } .sound-card button { grid-column:1 / 3; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">Sound and Spell <span>1.1.0</span></p>
+    <nav class="mode-tabs" aria-label="Choose a game mode">
+      <button id="spellMode" type="button" aria-pressed="true">🔤 Sound chunks</button>
+      <button id="talkMode" type="button" aria-pressed="false">💬 Daily talk</button>
+    </nav>
+    <section id="puzzleScreen" class="puzzle-screen">
+      <h1>Put the sound chunks in place!</h1>
+      <p class="help">Listen to the word, then drag each sound chunk.</p>
+      <div class="controls">
+        <label for="wordChoice">Choose a word:</label>
+        <select id="wordChoice" aria-label="Choose a word"></select>
+        <button id="randomWord" type="button">🎲 Random word</button>
+        <button id="showLessons" type="button">🔤 Sound rules &amp; IPA</button>
+      </div>
+      <div class="word" id="word" aria-label="Target word: bus">bus</div>
+      <div class="clue" id="clue" aria-hidden="true"></div>
+      <button id="hearWord" type="button">🔊 Listen to the word</button>
+      <div class="slots" id="slots" aria-label="Sound chunk slots"></div>
+      <div class="tiles" id="tiles" aria-label="Sound chunks to drag"></div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <button id="restart" type="button">🌟 Great work! Next word ➜</button>
+    </section>
+    <section id="memoryScreen" class="memory-screen" hidden>
+      <h1>Look, listen and remember!</h1>
+      <div class="word" id="memoryWord"></div>
+      <div class="memory-art">
+        <img id="memoryImage" alt="" hidden>
+        <div class="memory-emoji" id="memoryEmoji" aria-hidden="true"></div>
+      </div>
+      <div class="memory-actions">
+        <button id="replayMeaning" type="button">🔊 Listen again</button>
+        <button id="nextWord" type="button">🎉 太棒了！下一个 ➜</button>
+      </div>
+    </section>
+    <section id="lessonScreen" class="lesson-screen" hidden>
+      <div class="lesson-topbar"><button id="backToGame" class="lesson-home" type="button" aria-label="Back to spelling" title="Back to spelling">🏠</button></div>
+      <h1>Sound rules &amp; IPA</h1>
+      <p class="help lesson-intro">Choose a pattern, then listen to the example words.</p>
+      <div class="lesson-controls"><select id="lessonChoice" aria-label="Choose a sound rule"></select></div>
+      <div id="lessonRule" class="lesson-rule"></div>
+      <div id="soundList" class="sound-list"></div>
+      <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
+    </section>
+    <section id="talkScreen" class="talk-screen" hidden>
+      <h1>Let’s talk at kindy!</h1>
+      <p class="help">Listen, then choose what you would say.</p>
+      <div class="controls">
+        <label for="talkScenario">Choose a scene:</label>
+        <select id="talkScenario" aria-label="Choose a conversation scene"></select>
+      </div>
+      <div class="talk-scene" role="img" aria-label="Children arriving at kindergarten and greeting each other">
+        <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="560" height="260" fill="#e6f6ff"/><circle cx="470" cy="48" r="27" fill="#ffd76a"/>
+          <path d="M0 178h560v82H0z" fill="#d8f0cb"/><rect x="32" y="89" width="208" height="112" rx="8" fill="#fff8e7" stroke="#e6b85c" stroke-width="5"/>
+          <path d="M18 94 136 28l119 66" fill="#ef8e69" stroke="#db795c" stroke-width="6"/><rect x="116" y="135" width="44" height="66" rx="4" fill="#92c6ed"/>
+          <text x="136" y="120" text-anchor="middle" font-size="17" font-family="system-ui" font-weight="700" fill="#54708c">KINDY</text>
+          <g transform="translate(315 107)"><circle cx="42" cy="30" r="25" fill="#f5c6a5"/><path d="M18 28q1-29 27-27 24 3 23 29-12-12-50-2" fill="#664437"/><path d="M15 64q27-20 54 0l11 73H5z" fill="#77a8f7"/><path d="M18 79 0 45M68 78l18-32" stroke="#f5c6a5" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="32" r="2.5"/><circle cx="51" cy="32" r="2.5"/><path d="M35 43q8 8 16 0" fill="none" stroke="#a95353" stroke-width="3" stroke-linecap="round"/></g>
+          <g transform="translate(420 112)"><circle cx="42" cy="30" r="25" fill="#d99b70"/><path d="M17 27q4-30 31-25 22 3 22 28-18-13-53-3" fill="#382d2a"/><path d="M15 64q27-20 54 0l11 73H5z" fill="#f29b67"/><path d="M18 79 0 48M68 78l18-31" stroke="#d99b70" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="32" r="2.5"/><circle cx="51" cy="32" r="2.5"/><path d="M35 43q8 8 16 0" fill="none" stroke="#a95353" stroke-width="3" stroke-linecap="round"/></g>
+          <path d="M280 40c-18-22-42 5 0 35 42-30 18-57 0-35" fill="#f58da5"/><path d="M286 75v34" stroke="#d76f8b" stroke-width="3"/>
+        </svg>
+      </div>
+      <article class="talk-card">
+        <div class="talk-step" id="talkStep"></div>
+        <div class="talk-prompt" id="talkPrompt"></div>
+        <div class="talk-actions"><button id="hearPrompt" type="button">🔊 Hear and understand</button></div>
+        <h2>What would you say?</h2>
+        <div class="talk-options" id="talkOptions"></div>
+        <p class="talk-status" id="talkStatus" aria-live="polite"></p>
+        <div class="talk-actions"><button id="hearExchange" type="button" hidden>🔊 Hear again</button><button id="nextTalk" type="button" hidden>Next ➜</button></div>
+      </article>
+    </section>
+    <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
+    <p class="version-link"><a href="./index.html">Sound and Spell 1.0</a> · <a href="./sound-spell-and-sing-v2.html">Sound, Spell and Sing v2.0</a></p>
+  </main>
+  <script>
+    (() => {
+      const wordSets = [
+        { vowel: 'Short a', group: '2-letter words', words: [
+          ['at','📍','在；位于'], ['am','🙋','“I am”里的“是”'], ['an','1️⃣','一个（用于元音开头的名词前）']
+        ]},
+        { vowel: 'Short i', group: '2-letter words', words: [
+          ['if','❔','如果'], ['in','📦','在里面'], ['is','🙂','是'], ['it','🧸','它']
+        ]},
+        { vowel: 'Short o', group: '2-letter words', words: [
+          ['on','⬆️','在上面'], ['ox','🐂','公牛']
+        ]},
+        { vowel: 'Short u', group: '2-letter words', words: [
+          ['up','⬆️','向上'], ['us','👨‍👩‍👧','我们']
+        ]},
+        { vowel: 'Christmas', group: 'Christmas words', words: [
+          ['gift','🎁','礼物'], ['tree','🎄','圣诞树'], ['star','⭐','星星'], ['snow','❄️','雪'], ['elf','🧝','小精灵'], ['santa','🎅','圣诞老人'], ['reindeer','🦌','驯鹿'], ['sleigh','🛷','雪橇'], ['snowman','⛄','雪人'], ['bell','🔔','铃铛'], ['lights','💡','彩灯'], ['card','💌','卡片'], ['stocking','🧦','圣诞袜'], ['sock','🧦','袜子'], ['wreath','🌿','花环'], ['angel','👼','天使'], ['candle','🕯️','蜡烛'], ['candy','🍬','糖果'], ['cookie','🍪','饼干'], ['cake','🍰','蛋糕'], ['pudding','🍮','布丁'], ['cracker','🎉','圣诞拉炮'], ['ornament','🎄','圣诞装饰'], ['ribbon','🎀','丝带'], ['bow','🎀','蝴蝶结'], ['toy','🧸','玩具'], ['party','🎉','派对'], ['holly','🌿','冬青'], ['chimney','🏠','烟囱'], ['ham','🍖','火腿']
+        ]},
+        { vowel: 'Short a', words: [
+          ['cat','🐱','猫'], ['bat','🏏','球棒'], ['hat','🧢','帽子'], ['mat','🧘','垫子'], ['map','🗺️','地图'], ['tap','🚰','水龙头'], ['cap','🧢','帽子'], ['bag','🎒','包'], ['jam','🍓','果酱'], ['man','🧍','男人'], ['pan','🍳','平底锅'], ['can','🥫','罐头'], ['van','🚐','面包车'], ['dad','👨','爸爸'], ['sad','😢','难过']
+        ]},
+        { vowel: 'Short e', words: [
+          ['bed','🛏️','床'], ['red','🔴','红色'], ['hen','🐔','母鸡'], ['pen','🖊️','笔'], ['ten','🔟','十'], ['net','🥅','网'], ['pet','🐾','宠物']
+        ]},
+        { vowel: 'Short i', words: [
+          ['pig','🐷','猪'], ['pin','📌','别针'], ['sit','🪑','坐'], ['fin','🐟','鱼鳍'], ['lip','👄','嘴唇'], ['kid','🧒','小孩']
+        ]},
+        { vowel: 'Short o', words: [
+          ['dog','🐶','狗'], ['log','🪵','木头'], ['pot','🍲','锅'], ['hot','🌞','热'], ['hop','🐇','跳'], ['mop','🧹','拖把']
+        ]},
+        { vowel: 'Short u', words: [
+          ['bus','🚌','公交车'], ['sun','☀️','太阳'], ['cup','🥤','杯子'], ['mud','🟤','泥'], ['mum','👩','妈妈'], ['run','🏃','跑'], ['bug','🐞','小虫']
+        ]}
+      ];
+      const allWords = wordSets.flatMap(set => set.words.map(([word, picture, meaning]) => ({ word, picture, meaning, vowel: set.vowel, group: set.group || set.vowel })));
+      const soundLessons = [
+        {
+          id: 'two-letter-vc', title: 'Two-letter words: short vowels',
+          rule: 'A two-letter word can have a vowel followed by a consonant (VC). The vowel often uses its short sound, as in at, in, on and up.',
+          sounds: [
+            { letters: 'a', ipa: '/æ/', pattern: 'at', examples: ['at', 'am', 'an'] },
+            { letters: 'i', ipa: '/ɪ/', pattern: 'in', examples: ['if', 'in', 'it'] },
+            { letters: 'o', ipa: '/ɔ/', pattern: 'on', examples: ['on', 'ox'] },
+            { letters: 'u', ipa: '/ɐ/ (often /ʌ/)', pattern: 'up', examples: ['up', 'us'] }
+          ]
+        },
+        {
+          id: 'short-vowels', title: 'Short vowels in CVC words',
+          rule: 'One vowel between consonants often uses a short vowel sound. CVC means consonant–vowel–consonant, like cat.',
+          sounds: [
+            { letters: 'a', ipa: '/æ/', pattern: 'a', examples: ['cat', 'map'] },
+            { letters: 'e', ipa: '/ɛ/', pattern: 'e', examples: ['bed', 'hen'] },
+            { letters: 'i', ipa: '/ɪ/', pattern: 'i', examples: ['pig', 'sit'] },
+            { letters: 'o', ipa: '/ɔ/', pattern: 'o', examples: ['dog', 'pot'] },
+            { letters: 'u', ipa: '/ɐ/ (often /ʌ/)', pattern: 'u', examples: ['bus', 'cup'] }
+          ]
+        },
+        {
+          id: 'magic-e', title: 'Silent e (magic e)',
+          rule: 'A final e is usually quiet. It often helps the vowel before it say a long sound: a_e, i_e, o_e and u_e.',
+          sounds: [
+            { letters: 'a_e', ipa: '/æɪ/', pattern: 'cake', examples: ['cake', 'name'] },
+            { letters: 'i_e', ipa: '/ɑɪ/', pattern: 'kite', examples: ['kite', 'bike'] },
+            { letters: 'o_e', ipa: '/əʉ/', pattern: 'home', examples: ['home', 'nose'] },
+            { letters: 'u_e', ipa: '/jʉː/', pattern: 'cube', examples: ['cube', 'use'] }
+          ]
+        },
+        {
+          id: 'vowel-teams', title: 'Vowel teams',
+          rule: 'Two or more letters can work together to spell one vowel sound. Each team has its own sound pattern.',
+          sounds: [
+            { letters: 'ai', ipa: '/æɪ/', pattern: 'rain', examples: ['rain', 'paint'] },
+            { letters: 'ee', ipa: '/iː/', pattern: 'feet', examples: ['feet', 'green'] },
+            { letters: 'igh', ipa: '/ɑɪ/', pattern: 'light', examples: ['light', 'night'] },
+            { letters: 'oa', ipa: '/əʉ/', pattern: 'boat', examples: ['boat', 'road'] },
+            { letters: 'oo', ipa: '/ʉː/', pattern: 'moon', examples: ['moon', 'food'] },
+            { letters: 'oo', ipa: '/ʊ/', pattern: 'book', examples: ['book', 'foot'] }
+          ]
+        },
+        {
+          id: 'digraphs', title: 'Consonant digraphs',
+          rule: 'A digraph is two letters working together to spell one consonant sound.',
+          sounds: [
+            { letters: 'sh', ipa: '/ʃ/', pattern: 'ship', examples: ['ship', 'fish'] },
+            { letters: 'ch', ipa: '/tʃ/', pattern: 'chin', examples: ['chin', 'much'] },
+            { letters: 'th', ipa: '/θ/', pattern: 'thin', examples: ['thin', 'bath'] },
+            { letters: 'th', ipa: '/ð/', pattern: 'this', examples: ['this', 'them'] }
+          ]
+        },
+        {
+          id: 'u-sounds', title: 'Different sounds for u',
+          rule: 'The letter u does not always sound the same. Look at the spelling pattern and listen to the whole word.',
+          sounds: [
+            { letters: 'u', ipa: '/ɐ/ (often /ʌ/)', pattern: 'bus', examples: ['bus', 'sun'] },
+            { letters: 'u, oo', ipa: '/ʊ/', pattern: 'put', examples: ['put', 'full'] },
+            { letters: 'u_e', ipa: '/jʉː/', pattern: 'cube', examples: ['cube', 'use'] },
+            { letters: 'u_e, oo', ipa: '/ʉː/', pattern: 'rule / moon', examples: ['rule', 'moon'] },
+            { letters: 'u (unstressed)', ipa: '/ə/', pattern: 'upon', examples: ['upon'] }
+          ]
+        }
+      ];
+      // Phonicademy short-vowel phoneme files; these are sound values, not letter names.
+      // The files are hosted by Phonicademy and are level-matched. Internet is needed for playback.
+      const phonemeAudio = {
+        u_short: 'https://firebasestorage.googleapis.com/v0/b/phonicademy-70c20.firebasestorage.app/o/assets%2Faudio%2Fphonemes%2Fu.mp3?alt=media&token=11399b10-c5c4-41a1-b8f9-4b579bda437d'
+      };
+      const phonicademyAudio = letter =>
+        `https://firebasestorage.googleapis.com/v0/b/phonicademy-70c20.firebasestorage.app/o/assets%2Faudio%2Fphonemes%2F${encodeURIComponent(letter)}.mp3?alt=media&token=11399b10-c5c4-41a1-b8f9-4b579bda437d`;
+      const wordSoundOverrides = {
+        // 按“单词 + 字母位置”标注例外音；当前只配置了 u_short。
+      };
+      const slotsEl = document.querySelector('#slots');
+      const spellMode = document.querySelector('#spellMode');
+      const talkMode = document.querySelector('#talkMode');
+      const talkScreen = document.querySelector('#talkScreen');
+      const talkScenario = document.querySelector('#talkScenario');
+      const talkStep = document.querySelector('#talkStep');
+      const talkPrompt = document.querySelector('#talkPrompt');
+      const talkOptions = document.querySelector('#talkOptions');
+      const talkStatus = document.querySelector('#talkStatus');
+      const hearPromptButton = document.querySelector('#hearPrompt');
+      const hearExchangeButton = document.querySelector('#hearExchange');
+      const nextTalkButton = document.querySelector('#nextTalk');
+      const tilesEl = document.querySelector('#tiles');
+      const statusEl = document.querySelector('#status');
+      const restart = document.querySelector('#restart');
+      const hearWordButton = document.querySelector('#hearWord');
+      const wordEl = document.querySelector('#word');
+      const clueEl = document.querySelector('#clue');
+      const wordChoice = document.querySelector('#wordChoice');
+      const randomWord = document.querySelector('#randomWord');
+      const puzzleScreen = document.querySelector('#puzzleScreen');
+      const memoryScreen = document.querySelector('#memoryScreen');
+      const memoryWord = document.querySelector('#memoryWord');
+      const memoryImage = document.querySelector('#memoryImage');
+      const memoryEmoji = document.querySelector('#memoryEmoji');
+      const replayMeaning = document.querySelector('#replayMeaning');
+      const nextWordButton = document.querySelector('#nextWord');
+      const lessonScreen = document.querySelector('#lessonScreen');
+      const lessonChoice = document.querySelector('#lessonChoice');
+      const lessonRule = document.querySelector('#lessonRule');
+      const soundList = document.querySelector('#soundList');
+      const showLessonsButton = document.querySelector('#showLessons');
+      const backToGameButton = document.querySelector('#backToGame');
+      let answer = 'bus';
+      let pieces = [];
+      let completed = false;
+      let heardBeforeDrag = false;
+      let voiceRequest = 0;
+      let activeDrag = null;
+
+      const phonemeAudioCache = new Map();
+      function preloadPhoneme(src) {
+        if (!src) return null;
+        if (!phonemeAudioCache.has(src)) {
+          const audio = new Audio(src);
+          audio.preload = 'auto';
+          audio.volume = 0.78;
+          audio.load();
+          phonemeAudioCache.set(src, audio);
+        }
+        return phonemeAudioCache.get(src);
+      }
+
+      function startPhonemeLoop(src) {
+        const audio = preloadPhoneme(src);
+        let settle;
+        let stopped = false;
+        const done = new Promise(resolve => { settle = resolve; });
+        const stop = () => {
+          if (stopped) return;
+          stopped = true;
+          if (audio) {
+            audio.pause();
+            try { audio.currentTime = 0; } catch (_) {}
+            audio.loop = false;
+          }
+          settle();
+        };
+        if (audio) {
+          audio.loop = true;
+          const starting = audio.play();
+          if (starting?.catch) starting.catch(stop);
+        } else {
+          settle();
+        }
+        return { done, stop };
+      }
+
+      const talkScenes = [
+        { title: 'Arriving at kindy', steps: [
+          { prompt: 'Good morning!', promptMeaning: '早上好！', choices: [
+            { text: 'Good morning!', meaning: '早上好！' }, { text: 'Good night!', meaning: '晚安！' }
+          ], correct: 0 },
+          { prompt: 'How are you?', promptMeaning: '你好吗？', choices: [
+            { text: 'I am a teacher.', meaning: '我是一位老师。' }, { text: 'I’m good, thank you!', meaning: '我很好，谢谢你！' }
+          ], correct: 1 },
+          { prompt: 'Would you like to play?', promptMeaning: '你想一起玩吗？', choices: [
+            { text: 'Yes, please!', meaning: '好呀！' }, { text: 'Good morning!', meaning: '早上好！' }
+          ], correct: 0 }
+        ]},
+        { title: 'At play time', steps: [
+          { prompt: 'Do you want to play?', promptMeaning: '你想玩吗？', choices: [
+            { text: 'Yes, let’s play!', meaning: '好呀，我们一起玩！' }, { text: 'I’m going to bed.', meaning: '我要去睡觉了。' }
+          ], correct: 0 },
+          { prompt: 'What shall we play?', promptMeaning: '我们玩什么呢？', choices: [
+            { text: 'Let’s build a tower!', meaning: '我们来搭积木吧！' }, { text: 'Good night!', meaning: '晚安！' }
+          ], correct: 0 }
+        ]},
+        { title: 'At snack time', steps: [
+          { prompt: 'Would you like an apple?', promptMeaning: '你想吃一个苹果吗？', choices: [
+            { text: 'Yes, please.', meaning: '好的，谢谢。' }, { text: 'See you tomorrow!', meaning: '明天见！' }
+          ], correct: 0 },
+          { prompt: 'Here you are.', promptMeaning: '给你。', choices: [
+            { text: 'Thank you!', meaning: '谢谢你！' }, { text: 'I am a dinosaur.', meaning: '我是一只恐龙。' }
+          ], correct: 0 }
+        ]}
+      ];
+      let activeTalkScene = 0;
+      let activeTalkStep = 0;
+      let selectedTalkExchange = null;
+
+      async function speakTalkExchange(exchange) {
+        window.speechSynthesis?.cancel();
+        await speak(exchange.prompt, 'en-AU');
+        await speak(exchange.promptMeaning, 'zh-CN');
+        if (exchange.reply) {
+          await speak(exchange.reply, 'en-AU');
+          await speak(exchange.replyMeaning, 'zh-CN');
+        }
+      }
+
+      function renderTalk() {
+        const scene = talkScenes[activeTalkScene];
+        const exchange = scene.steps[activeTalkStep];
+        selectedTalkExchange = null;
+        talkStep.textContent = `${scene.title} · ${activeTalkStep + 1} of ${scene.steps.length}`;
+        talkPrompt.textContent = exchange.prompt;
+        talkOptions.replaceChildren();
+        talkStatus.textContent = '';
+        hearExchangeButton.hidden = true;
+        nextTalkButton.hidden = true;
+        hearPromptButton.hidden = false;
+        exchange.choices.forEach((choice, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'talk-option';
+          button.textContent = choice.text;
+          button.addEventListener('click', async () => {
+            if (selectedTalkExchange) return;
+            if (index !== exchange.correct) {
+              talkStatus.textContent = 'Have another go — you can do it!';
+              return;
+            }
+            selectedTalkExchange = { prompt: exchange.prompt, promptMeaning: exchange.promptMeaning, reply: choice.text, replyMeaning: choice.meaning };
+            talkStatus.textContent = 'Lovely talking!';
+            [...talkOptions.querySelectorAll('button')].forEach(option => { option.disabled = true; });
+            hearExchangeButton.hidden = false;
+            nextTalkButton.hidden = false;
+            nextTalkButton.textContent = activeTalkStep === scene.steps.length - 1 ? 'Play this scene again ↻' : 'Next ➜';
+            await speakTalkExchange(selectedTalkExchange);
+          });
+          talkOptions.append(button);
+        });
+      }
+
+      function enterTalkMode() {
+        puzzleScreen.hidden = true;
+        memoryScreen.hidden = true;
+        lessonScreen.hidden = true;
+        talkScreen.hidden = false;
+        talkMode.setAttribute('aria-pressed', 'true');
+        spellMode.setAttribute('aria-pressed', 'false');
+        renderTalk();
+      }
+      function enterSpellMode() {
+        talkScreen.hidden = true;
+        memoryScreen.hidden = true;
+        puzzleScreen.hidden = false;
+        spellMode.setAttribute('aria-pressed', 'true');
+        talkMode.setAttribute('aria-pressed', 'false');
+      }
+
+      function speak(text, language) {
+        if (!('speechSynthesis' in window)) return Promise.resolve();
+        return new Promise(resolve => {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = language;
+          utterance.rate = language.startsWith('zh') ? 0.88 : 0.82;
+          utterance.volume = 0.72;
+          const voices = window.speechSynthesis.getVoices();
+          const prefix = language.toLowerCase();
+          const voice = voices.find(item => item.lang.toLowerCase() === prefix)
+            || (prefix === 'en-au' ? voices.find(item => item.lang.toLowerCase().startsWith('en-au')) : null)
+            || (prefix === 'en-au' ? voices.find(item => item.lang.toLowerCase().startsWith('en-gb')) : null)
+            || voices.find(item => item.lang.toLowerCase().startsWith(prefix.split('-')[0]));
+          if (voice) utterance.voice = voice;
+          let settled = false;
+          const finish = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(); } };
+          const timer = setTimeout(finish, 9000);
+          utterance.onend = finish;
+          utterance.onerror = finish;
+          window.speechSynthesis.speak(utterance);
+        });
+      }
+
+      async function hearAndUnlock() {
+        const request = ++voiceRequest;
+        heardBeforeDrag = false;
+        render();
+        window.speechSynthesis?.cancel();
+        await speak(answer, 'en-AU');
+        if (request !== voiceRequest) return;
+        heardBeforeDrag = true;
+        render();
+      }
+
+      async function playMeaningSequence() {
+        const request = ++voiceRequest;
+        const item = allWords.find(entry => entry.word === answer);
+        window.speechSynthesis?.cancel();
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await speak(answer, 'en-AU');
+        if (request !== voiceRequest) return;
+        await new Promise(resolve => setTimeout(resolve, 250));
+        await speak(item.meaning, 'zh-CN');
+        if (request !== voiceRequest) return;
+      }
+
+      function showMemoryScreen() {
+        const item = allWords.find(entry => entry.word === answer);
+        memoryWord.textContent = answer;
+        memoryWord.className = 'word';
+        memoryWord.replaceChildren(...[...answer].map((letter, index) => {
+          const part = document.createElement('span');
+          part.className = `letter-color-${index % 5}`;
+          part.textContent = letter;
+          return part;
+        }));
+        memoryEmoji.textContent = item.picture;
+        memoryImage.hidden = true;
+        memoryEmoji.hidden = false;
+        memoryImage.onerror = () => { memoryImage.hidden = true; memoryEmoji.hidden = false; };
+        memoryImage.onload = () => { memoryImage.hidden = false; memoryEmoji.hidden = true; };
+        memoryImage.src = `images/${answer}.gif`;
+        puzzleScreen.hidden = true;
+        memoryScreen.hidden = false;
+        playMeaningSequence();
+      }
+
+      function renderLesson() {
+        const lesson = soundLessons.find(item => item.id === lessonChoice.value) || soundLessons[0];
+        lessonRule.replaceChildren();
+        const title = document.createElement('h2');
+        title.textContent = lesson.title;
+        const rule = document.createElement('p');
+        rule.textContent = lesson.rule;
+        lessonRule.append(title, rule);
+        soundList.replaceChildren();
+        for (const sound of lesson.sounds) {
+          const card = document.createElement('article');
+          card.className = 'sound-card';
+          const letters = document.createElement('strong');
+          letters.textContent = sound.letters;
+          const ipa = document.createElement('span');
+          ipa.textContent = sound.ipa;
+          const pattern = document.createElement('span');
+          pattern.textContent = `as in ${sound.pattern}`;
+          const examples = document.createElement('span');
+          examples.className = 'examples';
+          examples.textContent = sound.examples.join(' · ');
+          const listen = document.createElement('button');
+          listen.type = 'button';
+          listen.textContent = '🔊 Hear words';
+          listen.addEventListener('click', () => {
+            window.speechSynthesis?.cancel();
+            speak(sound.examples.join(', '), 'en-AU');
+          });
+          card.append(letters, ipa, pattern, examples, listen);
+          soundList.append(card);
+        }
+      }
+
+      for (const lesson of soundLessons) {
+        const option = document.createElement('option');
+        option.value = lesson.id;
+        option.textContent = lesson.title;
+        lessonChoice.append(option);
+      }
+      lessonChoice.addEventListener('change', renderLesson);
+      spellMode.addEventListener('click', enterSpellMode);
+      talkMode.addEventListener('click', enterTalkMode);
+      talkScenario.addEventListener('change', () => { activeTalkScene = Number(talkScenario.value); activeTalkStep = 0; renderTalk(); });
+      hearPromptButton.addEventListener('click', () => speakTalkExchange({ prompt: talkScenes[activeTalkScene].steps[activeTalkStep].prompt, promptMeaning: talkScenes[activeTalkScene].steps[activeTalkStep].promptMeaning }));
+      hearExchangeButton.addEventListener('click', () => selectedTalkExchange && speakTalkExchange(selectedTalkExchange));
+      nextTalkButton.addEventListener('click', () => {
+        const scene = talkScenes[activeTalkScene];
+        activeTalkStep = activeTalkStep === scene.steps.length - 1 ? 0 : activeTalkStep + 1;
+        renderTalk();
+      });
+      talkScenes.forEach((scene, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = scene.title;
+        talkScenario.append(option);
+      });
+      showLessonsButton.addEventListener('click', () => {
+        puzzleScreen.hidden = true;
+        memoryScreen.hidden = true;
+        lessonScreen.hidden = false;
+        renderLesson();
+      });
+      backToGameButton.addEventListener('click', () => {
+        lessonScreen.hidden = true;
+        puzzleScreen.hidden = false;
+      });
+
+      const chunkOverrides = {
+        tree: ['t','r','ee'], star: ['s','t','ar'], snow: ['s','n','ow'], reindeer: ['r','ei','n','d','eer'], sleigh: ['s','l','eigh'],
+        snowman: ['s','n','ow','m','a','n'], bell: ['b','e','ll'], lights: ['l','igh','t','s'], card: ['c','ar','d'], stocking: ['s','t','o','ck','i','ng'],
+        sock: ['s','o','ck'], wreath: ['wr','ea','th'], angel: ['a','n','ge','l'], candle: ['c','a','n','d','l','e'], candy: ['c','a','n','d','y'],
+        cookie: ['c','oo','k','ie'], cake: ['c','a','k','e'], pudding: ['p','u','dd','i','ng'], cracker: ['c','r','a','ck','er'],
+        ornament: ['or','n','a','m','e','n','t'], ribbon: ['r','i','bb','o','n'], bow: ['b','ow'], toy: ['t','oy'], party: ['p','ar','t','y'],
+        holly: ['h','o','ll','y'], chimney: ['ch','i','m','n','ey']
+      };
+      const soundToken = { ll:'l', dd:'d', bb:'b', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', y:'ee', u:'u_short' };
+      function soundChunksForWord(word) {
+        if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
+        const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
+        const chunks = [];
+        for (let i = 0; i < word.length;) {
+          const match = graphemes.find(g => word.startsWith(g, i));
+          const chunk = match || word[i];
+          chunks.push({ chunk, targetIndex: chunks.length });
+          i += chunk.length;
+        }
+        return chunks;
+      }
+      function shuffledLetters() {
+        const chunks = soundChunksForWord(answer);
+        for (let i = chunks.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chunks[i], chunks[j]] = [chunks[j], chunks[i]];
+        }
+        if (chunks.map(item => item.chunk).join('') === answer && chunks.length > 1) [chunks[0], chunks[1]] = [chunks[1], chunks[0]];
+        return chunks;
+      }
+      function soundPathFor(piece) {
+        const explicitSound = wordSoundOverrides[answer]?.[piece.targetIndex];
+        if (explicitSound) return phonemeAudio[explicitSound];
+        const token = soundToken[piece.chunk] || piece.chunk;
+        if (token === 'u_short') return phonemeAudio.u_short;
+        if (piece.chunk === 'e' && /e$/.test(answer) && ['cake','candle'].includes(answer)) return null;
+        return phonicademyAudio(token);
+      }
+
+      function makeTile(piece) {
+        const tile = document.createElement('div');
+        tile.className = `tile letter-color-${piece.targetIndex % 5}${heardBeforeDrag ? '' : ' locked'}`;
+        tile.textContent = piece.chunk;
+        tile.draggable = false;
+        tile.tabIndex = 0;
+        tile.setAttribute('role', 'button');
+        tile.setAttribute('aria-label', heardBeforeDrag ? `Sound chunk ${piece.chunk}, draggable` : `Sound chunk ${piece.chunk}. Listen first.`);
+        tile.dataset.id = piece.id;
+        tile.addEventListener('pointerdown', event => {
+          if (!heardBeforeDrag || !event.isPrimary || activeDrag) return;
+          event.preventDefault();
+          const preview = document.createElement('div');
+          preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
+          preview.textContent = piece.chunk;
+          document.body.append(preview);
+          const phonemeAudio = startPhonemeLoop(piece.soundPath);
+          activeDrag = { id: piece.id, pointerId: event.pointerId, preview, phonemeAudio };
+          moveDragPreview(event);
+          tile.setPointerCapture(event.pointerId);
+        });
+        tile.addEventListener('pointermove', event => {
+          if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          moveDragPreview(event);
+          document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
+          document.elementFromPoint(event.clientX, event.clientY)?.closest('.slot')?.classList.add('drop-target');
+        });
+        tile.addEventListener('pointerup', event => {
+          if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+          event.preventDefault();
+          const target = document.elementFromPoint(event.clientX, event.clientY);
+          const dropZone = target?.closest('.slot') || target?.closest('#tiles');
+          const { id, phonemeAudio } = activeDrag;
+          clearDragPreview();
+          applyDrop(id, dropZone, phonemeAudio.done);
+        });
+        tile.addEventListener('pointercancel', clearDragPreview);
+        return tile;
+      }
+
+      function moveDragPreview(event) {
+        if (!activeDrag?.preview) return;
+        activeDrag.preview.style.left = `${event.clientX - 34}px`;
+        activeDrag.preview.style.top = `${event.clientY - 37}px`;
+      }
+
+      function clearDragPreview() {
+        if (activeDrag?.phonemeAudio) activeDrag.phonemeAudio.stop();
+        if (activeDrag?.preview) activeDrag.preview.remove();
+        activeDrag = null;
+        document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
+      }
+
+      function applyDrop(id, dropZone, soundPromise) {
+        const piece = pieces.find(item => item.id === id);
+        if (!piece || completed || !dropZone) return;
+        if (dropZone === tilesEl) {
+          if (piece.slot !== null) { piece.slot = null; render(); }
+          return;
+        }
+        const index = Number(dropZone.dataset.index);
+        if (piece.targetIndex !== index) return; // 放错位置时字母留在原处。
+        const displaced = pieces.find(item => item.slot === index);
+        if (displaced) displaced.slot = null;
+        piece.slot = index;
+        render();
+        if (pieces.every(item => item.slot !== null)) {
+          completed = true;
+          statusEl.textContent = 'Great job!';
+          soundPromise.then(showMemoryScreen);
+        }
+      }
+
+      function render() {
+        slotsEl.replaceChildren();
+        for (let index = 0; index < pieces.length; index++) {
+          const slot = document.createElement('div');
+          slot.className = 'slot';
+          slot.dataset.index = index;
+          slot.setAttribute('aria-label', `Sound chunk slot ${index + 1}`);
+          const piece = pieces.find(item => item.slot === index);
+          if (piece) {
+            const tile = makeTile(piece);
+            slot.classList.add('filled', 'correct');
+            slot.append(tile);
+          }
+          slotsEl.append(slot);
+        }
+        tilesEl.replaceChildren();
+        pieces.filter(piece => piece.slot === null).forEach(piece => tilesEl.append(makeTile(piece)));
+      }
+
+      function start() {
+        completed = false;
+        heardBeforeDrag = false;
+        statusEl.textContent = '';
+        puzzleScreen.hidden = false;
+        memoryScreen.hidden = true;
+        wordEl.replaceChildren(...[...answer].map((letter, index) => {
+          const part = document.createElement('span');
+          part.className = `letter-color-${index % 5}`;
+          part.textContent = letter;
+          return part;
+        }));
+        wordEl.setAttribute('aria-label', `Target word: ${answer}`);
+        const item = allWords.find(entry => entry.word === answer);
+        clueEl.textContent = item.group === 'Christmas words'
+          ? `${item.picture}　Christmas word`
+          : item.vowel === 'Short u'
+          ? `${item.picture}　${item.vowel} sound (as in bus)`
+          : `${item.picture}　${item.vowel} sound`;
+        pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
+        pieces.forEach(piece => preloadPhoneme(piece.soundPath));
+        render();
+      }
+      function chooseNextWord() {
+        const choices = allWords.filter(item => item.word !== answer);
+        const next = choices[Math.floor(Math.random() * choices.length)].word;
+        setWord(next);
+        hearAndUnlock();
+      }
+      function setWord(nextWord) {
+        answer = nextWord;
+        wordChoice.value = nextWord;
+        start();
+      }
+      let previousVowel = '';
+      for (const item of allWords) {
+        if (item.group !== previousVowel) {
+          const group = document.createElement('optgroup');
+          group.label = item.group;
+          wordChoice.append(group);
+          previousVowel = item.group;
+        }
+        const option = document.createElement('option');
+        option.value = item.word;
+        option.textContent = `${item.picture} ${item.word}`;
+        wordChoice.lastElementChild.append(option);
+      }
+      wordChoice.addEventListener('change', () => { setWord(wordChoice.value); hearAndUnlock(); });
+      randomWord.addEventListener('click', chooseNextWord);
+      restart.addEventListener('click', chooseNextWord);
+      hearWordButton.addEventListener('click', hearAndUnlock);
+      replayMeaning.addEventListener('click', playMeaningSequence);
+      nextWordButton.addEventListener('click', chooseNextWord);
+      wordChoice.value = answer;
+      lessonChoice.value = soundLessons[0].id;
+      start();
+    })();
+  </script>
+</body>
+</html>
