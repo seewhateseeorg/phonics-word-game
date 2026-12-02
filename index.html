@@ -45,6 +45,21 @@
     .memory-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
     .credits { margin:22px 0 0; color:#718096; font-size:.8rem; }
     .credits a { color:#526b9f; }
+    .lesson-screen[hidden] { display:none; }
+    .lesson-screen { text-align:left; }
+    .lesson-screen h1,.lesson-screen .lesson-intro { text-align:center; }
+    .lesson-controls { display:flex; justify-content:center; margin:20px 0; }
+    .lesson-controls select { width:min(100%,360px); min-height:48px; padding:10px 14px; border:1px solid #d7deeb; border-radius:14px; background:#fff; color:var(--ink); font:inherit; }
+    .lesson-rule { padding:16px; border-radius:18px; background:#f7f9fc; }
+    .lesson-rule h2 { margin:0 0 6px; font-size:1.25rem; }
+    .lesson-rule p { color:var(--muted); line-height:1.45; }
+    .sound-list { display:grid; gap:10px; }
+    .sound-card { display:grid; grid-template-columns:minmax(52px,.55fr) minmax(70px,.65fr) minmax(90px,.7fr) 1.4fr auto; align-items:center; gap:8px; padding:12px; border:1px solid #e5eaf2; border-radius:14px; background:#fff; }
+    .sound-card strong { font-size:1.15rem; color:var(--blue); }
+    .sound-card .examples { color:var(--muted); }
+    .sound-card button { margin:0; padding:9px 12px; white-space:nowrap; }
+    .lesson-note { margin:14px 0; color:var(--muted); font-size:.9rem; line-height:1.5; }
+    .lesson-actions { display:flex; justify-content:center; margin-top:16px; }
     .drag-preview { position:fixed; z-index:9999; pointer-events:none; opacity:.94; transform:scale(1.06); box-shadow:0 12px 30px #24324a35; }
     .slot.drop-target { border-color:var(--blue); background:#e5edff; }
     .status { min-height:32px; margin:18px 0 0; color:var(--green); font-weight:750; font-size:1.2rem; }
@@ -52,6 +67,7 @@
     button:hover { filter:brightness(.95); }
     .slot:focus-visible,.tile:focus-visible,button:focus-visible { outline:3px solid #f5b942; outline-offset:3px; }
     @media (max-width:420px) { .slot,.tile { width:58px; height:64px; } }
+    @media (max-width:520px) { .sound-card { grid-template-columns:1fr 1fr; } .sound-card .examples { grid-column:1 / 3; } .sound-card button { grid-column:1 / 3; } }
   </style>
 </head>
 <body>
@@ -63,6 +79,7 @@
         <label for="wordChoice">Choose a word:</label>
         <select id="wordChoice" aria-label="Choose a word"></select>
         <button id="randomWord" type="button">🎲 Random word</button>
+        <button id="showLessons" type="button">🔤 Sound rules &amp; IPA</button>
       </div>
       <div class="word" id="word" aria-label="Target word: bus">bus</div>
       <div class="clue" id="clue" aria-hidden="true"></div>
@@ -83,6 +100,15 @@
         <button id="replayMeaning" type="button">🔊 Listen again</button>
         <button id="nextWord" type="button">🎉 太棒了！下一个 ➜</button>
       </div>
+    </section>
+    <section id="lessonScreen" class="lesson-screen" hidden>
+      <h1>Sound rules &amp; IPA</h1>
+      <p class="help lesson-intro">Choose a pattern, then listen to the example words.</p>
+      <div class="lesson-controls"><select id="lessonChoice" aria-label="Choose a sound rule"></select></div>
+      <div id="lessonRule" class="lesson-rule"></div>
+      <div id="soundList" class="sound-list"></div>
+      <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
+      <div class="lesson-actions"><button id="backToGame" type="button">⬅ Back to words</button></div>
     </section>
     <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
   </main>
@@ -106,6 +132,62 @@
         ]}
       ];
       const allWords = wordSets.flatMap(set => set.words.map(([word, picture, meaning]) => ({ word, picture, meaning, vowel: set.vowel })));
+      const soundLessons = [
+        {
+          id: 'short-vowels', title: 'Short vowels in CVC words',
+          rule: 'One vowel between consonants often uses a short vowel sound. CVC means consonant–vowel–consonant, like cat.',
+          sounds: [
+            { letters: 'a', ipa: '/æ/', pattern: 'a', examples: ['cat', 'map'] },
+            { letters: 'e', ipa: '/ɛ/', pattern: 'e', examples: ['bed', 'hen'] },
+            { letters: 'i', ipa: '/ɪ/', pattern: 'i', examples: ['pig', 'sit'] },
+            { letters: 'o', ipa: '/ɔ/', pattern: 'o', examples: ['dog', 'pot'] },
+            { letters: 'u', ipa: '/ɐ/ (often /ʌ/)', pattern: 'u', examples: ['bus', 'cup'] }
+          ]
+        },
+        {
+          id: 'magic-e', title: 'Silent e (magic e)',
+          rule: 'A final e is usually quiet. It often helps the vowel before it say a long sound: a_e, i_e, o_e and u_e.',
+          sounds: [
+            { letters: 'a_e', ipa: '/æɪ/', pattern: 'cake', examples: ['cake', 'name'] },
+            { letters: 'i_e', ipa: '/ɑɪ/', pattern: 'kite', examples: ['kite', 'bike'] },
+            { letters: 'o_e', ipa: '/əʉ/', pattern: 'home', examples: ['home', 'nose'] },
+            { letters: 'u_e', ipa: '/jʉː/', pattern: 'cube', examples: ['cube', 'use'] }
+          ]
+        },
+        {
+          id: 'vowel-teams', title: 'Vowel teams',
+          rule: 'Two or more letters can work together to spell one vowel sound. Each team has its own sound pattern.',
+          sounds: [
+            { letters: 'ai', ipa: '/æɪ/', pattern: 'rain', examples: ['rain', 'paint'] },
+            { letters: 'ee', ipa: '/iː/', pattern: 'feet', examples: ['feet', 'green'] },
+            { letters: 'igh', ipa: '/ɑɪ/', pattern: 'light', examples: ['light', 'night'] },
+            { letters: 'oa', ipa: '/əʉ/', pattern: 'boat', examples: ['boat', 'road'] },
+            { letters: 'oo', ipa: '/ʉː/', pattern: 'moon', examples: ['moon', 'food'] },
+            { letters: 'oo', ipa: '/ʊ/', pattern: 'book', examples: ['book', 'foot'] }
+          ]
+        },
+        {
+          id: 'digraphs', title: 'Consonant digraphs',
+          rule: 'A digraph is two letters working together to spell one consonant sound.',
+          sounds: [
+            { letters: 'sh', ipa: '/ʃ/', pattern: 'ship', examples: ['ship', 'fish'] },
+            { letters: 'ch', ipa: '/tʃ/', pattern: 'chin', examples: ['chin', 'much'] },
+            { letters: 'th', ipa: '/θ/', pattern: 'thin', examples: ['thin', 'bath'] },
+            { letters: 'th', ipa: '/ð/', pattern: 'this', examples: ['this', 'them'] }
+          ]
+        },
+        {
+          id: 'u-sounds', title: 'Different sounds for u',
+          rule: 'The letter u does not always sound the same. Look at the spelling pattern and listen to the whole word.',
+          sounds: [
+            { letters: 'u', ipa: '/ɐ/ (often /ʌ/)', pattern: 'bus', examples: ['bus', 'sun'] },
+            { letters: 'u, oo', ipa: '/ʊ/', pattern: 'put', examples: ['put', 'full'] },
+            { letters: 'u_e', ipa: '/jʉː/', pattern: 'cube', examples: ['cube', 'use'] },
+            { letters: 'u_e, oo', ipa: '/ʉː/', pattern: 'rule / moon', examples: ['rule', 'moon'] },
+            { letters: 'u (unstressed)', ipa: '/ə/', pattern: 'upon', examples: ['upon'] }
+          ]
+        }
+      ];
       // Phonicademy short-vowel phoneme files; these are sound values, not letter names.
       // The files are hosted by Phonicademy and are level-matched. Internet is needed for playback.
       const phonemeAudio = {
@@ -114,7 +196,7 @@
       const phonicademyAudio = letter =>
         `https://firebasestorage.googleapis.com/v0/b/phonicademy-70c20.firebasestorage.app/o/assets%2Faudio%2Fphonemes%2F${encodeURIComponent(letter)}.mp3?alt=media&token=11399b10-c5c4-41a1-b8f9-4b579bda437d`;
       const wordSoundOverrides = {
-        // 按“单词 + 字母位置”标注例外音。示例：put: { 1: 'u_foot' }
+        // 按“单词 + 字母位置”标注例外音；当前只配置了 u_short。
       };
       const slotsEl = document.querySelector('#slots');
       const tilesEl = document.querySelector('#tiles');
@@ -132,6 +214,12 @@
       const memoryEmoji = document.querySelector('#memoryEmoji');
       const replayMeaning = document.querySelector('#replayMeaning');
       const nextWordButton = document.querySelector('#nextWord');
+      const lessonScreen = document.querySelector('#lessonScreen');
+      const lessonChoice = document.querySelector('#lessonChoice');
+      const lessonRule = document.querySelector('#lessonRule');
+      const soundList = document.querySelector('#soundList');
+      const showLessonsButton = document.querySelector('#showLessons');
+      const backToGameButton = document.querySelector('#backToGame');
       let answer = 'bus';
       let pieces = [];
       let completed = false;
@@ -255,6 +343,57 @@
         playMeaningSequence();
       }
 
+      function renderLesson() {
+        const lesson = soundLessons.find(item => item.id === lessonChoice.value) || soundLessons[0];
+        lessonRule.replaceChildren();
+        const title = document.createElement('h2');
+        title.textContent = lesson.title;
+        const rule = document.createElement('p');
+        rule.textContent = lesson.rule;
+        lessonRule.append(title, rule);
+        soundList.replaceChildren();
+        for (const sound of lesson.sounds) {
+          const card = document.createElement('article');
+          card.className = 'sound-card';
+          const letters = document.createElement('strong');
+          letters.textContent = sound.letters;
+          const ipa = document.createElement('span');
+          ipa.textContent = sound.ipa;
+          const pattern = document.createElement('span');
+          pattern.textContent = `as in ${sound.pattern}`;
+          const examples = document.createElement('span');
+          examples.className = 'examples';
+          examples.textContent = sound.examples.join(' · ');
+          const listen = document.createElement('button');
+          listen.type = 'button';
+          listen.textContent = '🔊 Hear words';
+          listen.addEventListener('click', () => {
+            window.speechSynthesis?.cancel();
+            speak(sound.examples.join(', '), 'en-AU');
+          });
+          card.append(letters, ipa, pattern, examples, listen);
+          soundList.append(card);
+        }
+      }
+
+      for (const lesson of soundLessons) {
+        const option = document.createElement('option');
+        option.value = lesson.id;
+        option.textContent = lesson.title;
+        lessonChoice.append(option);
+      }
+      lessonChoice.addEventListener('change', renderLesson);
+      showLessonsButton.addEventListener('click', () => {
+        puzzleScreen.hidden = true;
+        memoryScreen.hidden = true;
+        lessonScreen.hidden = false;
+        renderLesson();
+      });
+      backToGameButton.addEventListener('click', () => {
+        lessonScreen.hidden = true;
+        puzzleScreen.hidden = false;
+      });
+
       function shuffledLetters() {
         const letters = answer.split('').map((letter, targetIndex) => ({ letter, targetIndex }));
         // Fisher–Yates shuffle；避免字母数较少时恰好保持原顺序。
@@ -289,7 +428,8 @@
           preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
           preview.textContent = piece.letter;
           document.body.append(preview);
-          activeDrag = { id: piece.id, pointerId: event.pointerId, preview };
+          const soundPromise = play(piece.soundPath);
+          activeDrag = { id: piece.id, pointerId: event.pointerId, preview, soundPromise };
           moveDragPreview(event);
           tile.setPointerCapture(event.pointerId);
         });
@@ -305,9 +445,9 @@
           event.preventDefault();
           const target = document.elementFromPoint(event.clientX, event.clientY);
           const dropZone = target?.closest('.slot') || target?.closest('#tiles');
-          const id = activeDrag.id;
+          const { id, soundPromise } = activeDrag;
           clearDragPreview();
-          applyDrop(id, dropZone);
+          applyDrop(id, dropZone, soundPromise);
         });
         tile.addEventListener('pointercancel', clearDragPreview);
         return tile;
@@ -325,7 +465,7 @@
         document.querySelectorAll('.slot.drop-target').forEach(slot => slot.classList.remove('drop-target'));
       }
 
-      function applyDrop(id, dropZone) {
+      function applyDrop(id, dropZone, soundPromise) {
         const piece = pieces.find(item => item.id === id);
         if (!piece || completed || !dropZone) return;
         if (dropZone === tilesEl) {
@@ -337,12 +477,11 @@
         const displaced = pieces.find(item => item.slot === index);
         if (displaced) displaced.slot = null;
         piece.slot = index;
-        const letterAudio = play(piece.soundPath);
         render();
         if (pieces.every(item => item.slot !== null)) {
           completed = true;
           statusEl.textContent = 'Great job!';
-          letterAudio.then(showMemoryScreen);
+          soundPromise.then(showMemoryScreen);
         }
       }
 
@@ -416,6 +555,7 @@
       replayMeaning.addEventListener('click', playMeaningSequence);
       nextWordButton.addEventListener('click', chooseNextWord);
       wordChoice.value = answer;
+      lessonChoice.value = soundLessons[0].id;
       start();
     })();
   </script>
