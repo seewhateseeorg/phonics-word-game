@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixed Phrases 3.0.0</title>
+<style>
+:root{color-scheme:light;--ink:#24324a;--muted:#718096;--blue:#4778f5;--green:#16845b}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(145deg,#fff8eb,#eef8ff);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}main{width:min(760px,100%);padding:clamp(20px,5vw,42px);border-radius:28px;background:#fff;box-shadow:0 20px 60px #3045681a;text-align:center}.brand{margin:0 0 16px;color:#536985;font-size:.9rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.brand span{margin-left:6px;padding:4px 8px;border-radius:999px;background:#fff0cb;color:#92600c;letter-spacing:.04em}.game-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 20px}.game-nav a{padding:8px 12px;border:1px solid #dfe7f5;border-radius:999px;color:#315dcc;text-decoration:none;font-size:.82rem;font-weight:700}.game-nav a[aria-current=page]{background:#4778f5;color:#fff;border-color:#4778f5}.game-badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}.game-badges span{padding:8px 13px;border-radius:999px;background:#fff6dc;color:#8a6113;font-weight:800}h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2rem)}.help{margin:0;color:var(--muted)}.controls{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.controls label{font-weight:650}.controls select{min-height:44px;max-width:100%;padding:9px 14px;border:1px solid #d7deeb;border-radius:14px;background:#fff;color:var(--ink);font:inherit}.phrase-card{width:min(100%,550px);margin:18px auto;padding:clamp(22px,6vw,42px);border:1px solid #f1e7cf;border-radius:26px;background:linear-gradient(145deg,#fff9e9,#f7fbff)}.picture{display:grid;place-items:center;width:clamp(112px,30vw,160px);aspect-ratio:1;margin:0 auto 16px;border-radius:36px;background:#fff;box-shadow:0 8px 24px #30456816;font-size:clamp(4rem,16vw,6.5rem);animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(2deg)}}.category{color:#6f819b;font-size:.88rem;font-weight:750}.phrase{margin:8px 0 12px;color:#315dcc;font-size:clamp(1.8rem,7vw,2.7rem);font-weight:850;line-height:1.15}.progress{color:var(--muted);font-size:.9rem;font-weight:700}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px auto}.button{min-height:46px;margin:0;padding:11px 17px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:750;cursor:pointer}.button.secondary{background:#e9efff;color:#315dcc}.button:disabled{opacity:.55;cursor:default}.button:focus-visible,.game-nav a:focus-visible,.controls select:focus-visible{outline:3px solid #f5b942;outline-offset:3px}.status{min-height:28px;color:var(--green);font-weight:750}.footer{margin:18px 0 0;color:var(--muted);font-size:.78rem}.confetti-layer{position:fixed;z-index:900;inset:0;overflow:hidden;pointer-events:none}.confetti-piece{position:absolute;top:-12vh;font-size:clamp(1.1rem,4vw,2rem);animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(120vh) rotate(540deg);opacity:.2}}@media(prefers-reduced-motion:reduce){.confetti-piece,.picture{animation-duration:2s}}
+</style>
+</head>
+<body><main>
+<p class="brand">Fixed Phrases <span>3.0.0</span></p>
+<nav class="game-nav" aria-label="Game versions"><a href="./index.html">🔤 Sound and Spell 1.0</a><a href="./kiddo-daily-talk-2.0.0.html">💬 Kiddo Daily Talk 2.0.0</a><a href="#" aria-current="page">🧩 Fixed Phrases 3.0.0</a></nav>
+<div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 phrases in a row</span></div>
+<h1>Say it together!</h1><p class="help">Learn useful words that often go together.</p>
+<div class="controls"><label for="category">Choose a scene:</label><select id="category" aria-label="Choose a phrase category"></select></div>
+<article class="phrase-card"><div class="picture" id="picture" aria-hidden="true">🪥</div><div class="category" id="categoryLabel"></div><div class="phrase" id="phrase"></div><div class="progress" id="progress"></div>
+<div class="actions"><button class="button secondary" id="listen" type="button">🔊 Listen and understand</button></div>
+<p class="status" id="status" aria-live="polite"></p>
+<div class="actions"><button class="button" id="learned" type="button">✨ I learned this phrase!</button><button class="button secondary" id="next" type="button">Next phrase ➜</button></div></article>
+<p class="footer">Tap to hear the phrase in English, then hear its meaning in Mandarin.</p>
+</main>
+<script>
+(()=>{
+const phrases=[
+{cat:'Morning routine',icon:'🪥',text:'brush my teeth',meaning:'刷牙'},
+{cat:'Morning routine',icon:'🧼',text:'wash my hands',meaning:'洗手'},
+{cat:'Morning routine',icon:'👕',text:'get dressed',meaning:'穿好衣服'},
+{cat:'Morning routine',icon:'👟',text:'put on my shoes',meaning:'穿上鞋子'},
+{cat:'Morning routine',icon:'🎒',text:'pack my bag',meaning:'收拾书包'},
+{cat:'Morning routine',icon:'🛏️',text:'make the bed',meaning:'整理床铺'},
+{cat:'Morning routine',icon:'🥣',text:'eat breakfast',meaning:'吃早餐'},
+{cat:'Morning routine',icon:'💧',text:'drink some water',meaning:'喝一些水'},
+{cat:'Morning routine',icon:'🛁',text:'take a bath',meaning:'洗澡'},
+{cat:'Morning routine',icon:'🌙',text:'go to sleep',meaning:'去睡觉'},
+{cat:'At kindy',icon:'👋',text:'say hello',meaning:'打招呼'},
+{cat:'At kindy',icon:'🤝',text:'take turns',meaning:'轮流来'},
+{cat:'At kindy',icon:'🧸',text:'share the toys',meaning:'一起分享玩具'},
+{cat:'At kindy',icon:'🧱',text:'build a tower',meaning:'搭一座积木塔'},
+{cat:'At kindy',icon:'🎨',text:'draw a picture',meaning:'画一幅画'},
+{cat:'At kindy',icon:'📚',text:'read a book',meaning:'读一本书'},
+{cat:'At kindy',icon:'🧒👧',text:'play together',meaning:'一起玩'},
+{cat:'At kindy',icon:'🧹',text:'tidy up',meaning:'收拾整齐'},
+{cat:'At kindy',icon:'📦',text:'put the toys away',meaning:'把玩具收起来'},
+{cat:'At kindy',icon:'👂',text:'listen carefully',meaning:'认真听'},
+{cat:'Play and outside',icon:'🍎',text:'have a snack',meaning:'吃点心'},
+{cat:'Play and outside',icon:'🚪',text:'open the door',meaning:'打开门'},
+{cat:'Play and outside',icon:'🚪',text:'close the door',meaning:'关上门'},
+{cat:'Play and outside',icon:'⚽',text:'kick a ball',meaning:'踢球'},
+{cat:'Play and outside',icon:'🚲',text:'ride a bike',meaning:'骑自行车'},
+{cat:'Play and outside',icon:'🐶',text:'feed the dog',meaning:'喂狗'},
+{cat:'Play and outside',icon:'🪴',text:'water the plants',meaning:'给植物浇水'},
+{cat:'Play and outside',icon:'🍂',text:'pick up leaves',meaning:'捡起树叶'},
+{cat:'Play and outside',icon:'🤗',text:'give me a hug',meaning:'抱抱我'},
+{cat:'Play and outside',icon:'🫱',text:'hold my hand',meaning:'牵着我的手'}
+];
+const $=id=>document.getElementById(id),category=$('category');let active=[],index=0,done=false,stars=0,streak=0;try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
+function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'phrase':'phrases'} in a row`}
+function celebrate(){const layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');const bits=['⭐','✨','🎉','💛','🌈'];for(let i=0;i<28;i++){const bit=document.createElement('span');bit.className='confetti-piece';bit.textContent=bits[Math.floor(Math.random()*bits.length)];bit.style.left=`${Math.random()*100}%`;bit.style.animationDelay=`${Math.random()*.35}s`;layer.append(bit)}document.body.append(layer);setTimeout(()=>layer.remove(),2300)}
+function awardStar(){stars++;streak++;try{localStorage.setItem('soundSpellSingV2Stars',String(stars))}catch(_){}updateScore();celebrate()}
+function speak(text,language){if(!('speechSynthesis'in window))return Promise.resolve();return new Promise(resolve=>{const u=new SpeechSynthesisUtterance(text);u.lang=language;u.rate=language.startsWith('zh')?.88:.82;u.volume=.78;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-au')):null)||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-gb')):null)||voices.find(v=>v.lang.toLowerCase().startsWith(language.split('-')[0]));if(voice)u.voice=voice;let ended=false;const finish=()=>{if(!ended){ended=true;clearTimeout(timer);resolve()}};const timer=setTimeout(finish,9000);u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)})}
+async function listenPhrase(){window.speechSynthesis?.cancel();await speak(active[index].text,'en-AU');await speak(active[index].meaning,'zh-CN')}
+function render(){const p=active[index];done=false;$('picture').textContent=p.icon;$('categoryLabel').textContent=p.cat;$('phrase').textContent=p.text;$('progress').textContent=`Phrase ${index+1} of ${active.length}`;$('status').textContent='';$('learned').disabled=false;$('learned').hidden=false;$('next').textContent='Next phrase ➜';$('listen').onclick=listenPhrase;$('learned').onclick=()=>{if(done)return;done=true;awardStar();$('status').textContent='Great remembering! +1 star!';$('learned').disabled=true};$('next').onclick=()=>{index=(index+1)%active.length;render()}}
+function setCategory(){const value=category.value;active=value==='All phrases'?phrases:phrases.filter(p=>p.cat===value);index=0;render()}
+['All phrases',...new Set(phrases.map(p=>p.cat))].forEach(label=>{const o=document.createElement('option');o.value=label;o.textContent=label;category.append(o)});category.onchange=setCategory;updateScore();setCategory();
+})();
+</script></body></html>
