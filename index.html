@@ -22,12 +22,15 @@
     .version-card strong { font-size:.9rem; line-height:1.25; }
     .version-card small { color:#718096; font-size:.75rem; line-height:1.35; }
     .version-card[aria-current="page"] { border-color:#7598fa; background:linear-gradient(160deg,#edf2ff,#fff); box-shadow:0 5px 15px #4778f51c; }
-    .version-card[aria-current="page"]::after { content:'You are here'; margin-top:auto; color:#315dcc; font-size:.68rem; font-weight:800; }
+    .version-card[aria-current="page"]::after { content:'🆓 FREE • START HERE'; margin-top:auto; color:#315dcc; font-size:.68rem; font-weight:800; }
     @media (max-width:560px) { .version-hub { padding:14px; } .version-cards { grid-template-columns:1fr; } .version-card { min-height:unset; display:grid; grid-template-columns:38px 1fr; align-items:center; column-gap:10px; padding:11px 13px; } .version-card .card-icon { grid-row:span 2; } .version-card[aria-current="page"]::after { grid-column:2; margin:0; } }
     .version-link a { color:#526b9f; }
     h1 { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
     .help { margin:0; color:var(--muted); }
     .word { margin:30px 0 22px; font-size:clamp(2.4rem,10vw,4rem); font-weight:800; letter-spacing:.12em; color:var(--blue); }
+    .word-line { display:flex; align-items:center; justify-content:center; gap:14px; margin:24px 0 14px; }
+    .word-line .word { margin:0; }
+    .word-line button { width:52px; height:52px; min-width:52px; margin:0; padding:0; border-radius:50%; font-size:1.25rem; }
     .clue { min-height:32px; margin:-16px 0 18px; color:var(--muted); font-size:1.35rem; }
     .letter-color-0 { color:#f06475; font-family:"Trebuchet MS",sans-serif; }
     .letter-color-1 { color:#4778f5; font-family:Georgia,serif; }
@@ -43,6 +46,10 @@
     .slot.filled { border:2px solid #a9c4ff; background:var(--pale); }
     .slot.correct { border-color:#8bd3b4; background:#e9f8f0; }
     .tiles { min-height:94px; margin-top:22px; padding:10px; border-radius:18px; background:#f7f9fc; }
+    .science-fact { margin:20px auto 8px; padding:14px 16px; border:1px solid #f1e4bc; border-radius:18px; background:linear-gradient(135deg,#fffaf0,#fff); text-align:left; }
+    .science-fact h2 { margin:0 0 4px; color:#805d1b; font-size:.95rem; }
+    .science-fact p { margin:0; color:#6f6551; font-size:.9rem; line-height:1.45; }
+    .science-fact button { margin:10px 0 0; padding:7px 12px; background:#fff0cb; color:#805d1b; font-size:.82rem; }
     .tile { border:0; background:#fff; color:var(--ink); box-shadow:0 4px 12px #24324a14; cursor:grab; touch-action:none; user-select:none; }
     .tile:active { cursor:grabbing; }
     .tile.dragging { opacity:.4; }
@@ -111,14 +118,20 @@
       <div class="controls">
         <label for="wordChoice">Choose a word:</label>
         <select id="wordChoice" aria-label="Choose a word"></select>
-        <button id="randomWord" type="button">🎲 Random word</button>
-        <button id="showLessons" type="button">🔤 Sound rules &amp; IPA</button>
+        <button id="randomWord" type="button" aria-label="Choose a random word" title="Random word">🎲</button>
       </div>
-      <div class="word" id="word" aria-label="Target word: bus">bus</div>
-      <div class="clue" id="clue" aria-hidden="true"></div>
-      <button id="hearWord" type="button">🔊 Listen to the word</button>
+      <div class="word-line">
+        <div class="word" id="word" aria-label="Target word: bus">bus</div>
+        <button id="hearWord" type="button" aria-label="Listen to the word" title="Listen to the word">🔊</button>
+      </div>
+      <div class="clue" id="clue" aria-hidden="true" hidden></div>
       <div class="slots" id="slots" aria-label="Sound chunk slots"></div>
       <div class="tiles" id="tiles" aria-label="Sound chunks to drag"></div>
+      <aside class="science-fact" aria-live="polite">
+        <h2>💡 Little sound fact</h2>
+        <p id="scienceFact">Say each sound chunk, then blend them together to read the word.</p>
+        <button id="showLessons" type="button">Explore sound rules</button>
+      </aside>
       <p class="status" id="status" aria-live="polite"></p>
       <button id="restart" type="button">🌟 Great work! Next word ➜</button>
     </section>
@@ -159,6 +172,13 @@
         ]},
         { vowel: 'Short u', group: '2-letter words', words: [
           ['up','⬆️','向上'], ['us','👨‍👩‍👧','我们']
+        ]},
+        { vowel: 'Fruit words', group: 'Fruit words', words: [
+          ['apple','🍎','苹果'], ['banana','🍌','香蕉'], ['orange','🍊','橙子'], ['grape','🍇','葡萄'], ['mango','🥭','芒果'],
+          ['pear','🍐','梨'], ['peach','🍑','桃子'], ['plum','🟣','李子'], ['kiwi','🥝','猕猴桃'], ['melon','🍈','甜瓜'],
+          ['lemon','🍋','柠檬'], ['lime','🍋','青柠'], ['cherry','🍒','樱桃'], ['berry','🫐','浆果'], ['strawberry','🍓','草莓'],
+          ['blueberry','🫐','蓝莓'], ['raspberry','🍇','树莓'], ['pineapple','🍍','菠萝'], ['watermelon','🍉','西瓜'], ['coconut','🥥','椰子'],
+          ['avocado','🥑','牛油果'], ['papaya','🧡','木瓜'], ['apricot','🍑','杏'], ['mandarin','🍊','柑橘'], ['nectarine','🍑','油桃']
         ]},
         { vowel: 'Christmas', group: 'Christmas words', words: [
           ['gift','🎁','礼物'], ['tree','🎄','圣诞树'], ['star','⭐','星星'], ['snow','❄️','雪'], ['elf','🧝','小精灵'], ['santa','🎅','圣诞老人'], ['reindeer','🦌','驯鹿'], ['sleigh','🛷','雪橇'], ['snowman','⛄','雪人'], ['bell','🔔','铃铛'], ['lights','💡','彩灯'], ['card','💌','卡片'], ['stocking','🧦','圣诞袜'], ['sock','🧦','袜子'], ['wreath','🌿','花环'], ['angel','👼','天使'], ['candle','🕯️','蜡烛'], ['candy','🍬','糖果'], ['cookie','🍪','饼干'], ['cake','🍰','蛋糕'], ['pudding','🍮','布丁'], ['cracker','🎉','圣诞拉炮'], ['ornament','🎄','圣诞装饰'], ['ribbon','🎀','丝带'], ['bow','🎀','蝴蝶结'], ['toy','🧸','玩具'], ['party','🎉','派对'], ['holly','🌿','冬青'], ['chimney','🏠','烟囱'], ['ham','🍖','火腿']
@@ -277,6 +297,7 @@
       const lessonRule = document.querySelector('#lessonRule');
       const soundList = document.querySelector('#soundList');
       const showLessonsButton = document.querySelector('#showLessons');
+      const scienceFactEl = document.querySelector('#scienceFact');
       const backToGameButton = document.querySelector('#backToGame');
       let answer = 'bus';
       let pieces = [];
@@ -442,6 +463,13 @@
       });
 
       const chunkOverrides = {
+        apple: ['a','pp','l','e'], banana: ['b','a','n','a','n','a'], orange: ['o','r','a','n','ge'], grape: ['g','r','a','p','e'],
+        mango: ['m','a','n','g','o'], pear: ['p','ear'], peach: ['p','ea','ch'], plum: ['p','l','u','m'], kiwi: ['k','i','w','i'],
+        melon: ['m','e','l','o','n'], lemon: ['l','e','m','o','n'], lime: ['l','i','m','e'], cherry: ['ch','e','rr','y'], berry: ['b','e','rr','y'],
+        strawberry: ['s','t','r','aw','b','e','rr','y'], blueberry: ['b','l','ue','b','e','rr','y'], raspberry: ['r','a','s','p','b','e','rr','y'],
+        pineapple: ['p','i','n','e','a','pp','l','e'], watermelon: ['w','a','t','er','m','e','l','o','n'], coconut: ['c','o','c','o','n','u','t'],
+        avocado: ['a','v','o','c','a','d','o'], papaya: ['p','a','p','a','y','a'], apricot: ['a','p','r','i','c','o','t'],
+        mandarin: ['m','a','n','d','a','r','i','n'], nectarine: ['n','e','c','t','a','r','i','n','e'],
         tree: ['t','r','ee'], star: ['s','t','ar'], snow: ['s','n','ow'], reindeer: ['r','ei','n','d','eer'], sleigh: ['s','l','eigh'],
         snowman: ['s','n','ow','m','a','n'], bell: ['b','e','ll'], lights: ['l','igh','t','s'], card: ['c','ar','d'], stocking: ['s','t','o','ck','i','ng'],
         sock: ['s','o','ck'], wreath: ['wr','ea','th'], angel: ['a','n','ge','l'], candle: ['c','a','n','d','l','e'], candy: ['c','a','n','d','y'],
@@ -449,14 +477,15 @@
         ornament: ['or','n','a','m','e','n','t'], ribbon: ['r','i','bb','o','n'], bow: ['b','ow'], toy: ['t','oy'], party: ['p','ar','t','y'],
         holly: ['h','o','ll','y'], chimney: ['ch','i','m','n','ey']
       };
-      const soundToken = { ll:'l', dd:'d', bb:'b', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', y:'ee', u:'u_short' };
+      const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
       function soundChunksForWord(word) {
         if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
         const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
         const chunks = [];
         for (let i = 0; i < word.length;) {
           const match = graphemes.find(g => word.startsWith(g, i));
-          const chunk = match || word[i];
+          const doubledConsonant = !match && word[i] === word[i + 1] && /[bcdfghjklmnpqrstvwxyz]/.test(word[i]);
+          const chunk = match || (doubledConsonant ? word.slice(i, i + 2) : word[i]);
           chunks.push({ chunk, targetIndex: chunks.length });
           i += chunk.length;
         }
@@ -476,7 +505,7 @@
         if (explicitSound) return phonemeAudio[explicitSound];
         const token = soundToken[piece.chunk] || piece.chunk;
         if (token === 'u_short') return phonemeAudio.u_short;
-        if (piece.chunk === 'e' && /e$/.test(answer) && ['cake','candle'].includes(answer)) return null;
+        if (piece.chunk === 'e' && /e$/.test(answer)) return null;
         return phonicademyAudio(token);
       }
 
@@ -573,6 +602,13 @@
         pieces.filter(piece => piece.slot === null).forEach(piece => tilesEl.append(makeTile(piece)));
       }
 
+      function soundFactFor(word) {
+        if (/(sh|ch|th|ck|ng)/.test(word)) return `Letters can team up to spell one sound. Look for a team in “${word}”.`;
+        if (/(ee|ai|ay|igh|oa|oo|ea|ow|ue)/.test(word)) return `A vowel team can work together to spell one sound in “${word}”.`;
+        if (/e$/.test(word)) return `A final e is often quiet. Listen for the sounds that build “${word}”.`;
+        return 'Say each sound chunk, then blend them together to read the word.';
+      }
+
       function start() {
         completed = false;
         heardBeforeDrag = false;
@@ -587,11 +623,8 @@
         }));
         wordEl.setAttribute('aria-label', `Target word: ${answer}`);
         const item = allWords.find(entry => entry.word === answer);
-        clueEl.textContent = item.group === 'Christmas words'
-          ? `${item.picture}　Christmas word`
-          : item.vowel === 'Short u'
-          ? `${item.picture}　${item.vowel} sound (as in bus)`
-          : `${item.picture}　${item.vowel} sound`;
+        clueEl.textContent = '';
+        scienceFactEl.textContent = soundFactFor(answer);
         pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
         pieces.forEach(piece => preloadPhoneme(piece.soundPath));
         render();
