@@ -46,6 +46,11 @@
     .slot.filled { border:2px solid #a9c4ff; background:var(--pale); }
     .slot.correct { border-color:#8bd3b4; background:#e9f8f0; }
     .tiles { min-height:94px; margin-top:22px; padding:10px; border-radius:18px; background:#f7f9fc; }
+    .game-badges { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:0 0 16px; }
+    .game-badges span { padding:8px 13px; border-radius:999px; background:#fff6dc; color:#8a6113; font-weight:800; }
+    .confetti-layer { position:fixed; z-index:900; inset:0; overflow:hidden; pointer-events:none; }
+    .confetti-piece { position:absolute; top:-12vh; font-size:clamp(1.1rem,4vw,2rem); animation:confetti-fall 1.8s ease-in forwards; }
+    @keyframes confetti-fall { to { transform:translateY(120vh) rotate(540deg); opacity:.2; } }
     .science-fact { margin:20px auto 8px; padding:14px 16px; border:1px solid #f1e4bc; border-radius:18px; background:linear-gradient(135deg,#fffaf0,#fff); text-align:left; }
     .science-fact h2 { margin:0 0 4px; color:#805d1b; font-size:.95rem; }
     .science-fact p { margin:0; color:#6f6551; font-size:.9rem; line-height:1.45; }
@@ -98,17 +103,18 @@
 <body>
   <main>
     <p class="brand">Sound and Spell <span>1.0</span></p>
+    <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 words in a row</span></div>
     <section class="version-hub" aria-label="Explore game versions">
       <h1 class="hub-label">Choose how to play</h1>
       <div class="version-cards">
         <a class="version-card" href="#puzzleScreen" aria-current="page">
-          <span class="card-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0</strong><small>Build words with phonics sound chunks.</small>
+          <span class="card-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0</strong><small>Free phonics and first words for beginners.</small>
         </a>
-        <a class="version-card" href="./sound-and-spell-v1.1.0.html">
-          <span class="card-icon" aria-hidden="true">💬</span><strong>Daily talk 1.1.0</strong><small>Practise kindy conversations with pictures and audio.</small>
+        <a class="version-card" href="./kiddo-daily-talk-2.0.0.html">
+          <span class="card-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.0</strong><small>Practise kindy conversations with pictures and audio.</small>
         </a>
-        <a class="version-card" href="./sound-spell-and-sing-v2.html">
-          <span class="card-icon" aria-hidden="true">🎵</span><strong>Sound, Spell and Sing 2.0</strong><small>Spell, sing and collect stars.</small>
+        <a class="version-card" href="./fixed-collocations-3.0.0.html">
+          <span class="card-icon" aria-hidden="true">🧩</span><strong>Fixed Phrases 3.0.0</strong><small>Learn useful everyday word combinations.</small>
         </a>
       </div>
     </section>
@@ -179,6 +185,21 @@
           ['lemon','🍋','柠檬'], ['lime','🍋','青柠'], ['cherry','🍒','樱桃'], ['berry','🫐','浆果'], ['strawberry','🍓','草莓'],
           ['blueberry','🫐','蓝莓'], ['raspberry','🍇','树莓'], ['pineapple','🍍','菠萝'], ['watermelon','🍉','西瓜'], ['coconut','🥥','椰子'],
           ['avocado','🥑','牛油果'], ['papaya','🧡','木瓜'], ['apricot','🍑','杏'], ['mandarin','🍊','柑橘'], ['nectarine','🍑','油桃']
+        ]},
+        { vowel: 'Four-letter nouns', group: 'Four-letter nouns', words: [
+          ['hand','🖐️','手'], ['flag','🚩','旗子'], ['crab','🦀','螃蟹'], ['lamp','💡','灯'], ['camp','🏕️','营地'],
+          ['sand','🏖️','沙子'], ['mask','😷','面具'], ['band','🎸','乐队；带子'], ['raft','🛶','木筏'], ['clam','🦪','蛤蜊'],
+          ['trap','🪤','陷阱'], ['plan','📝','计划'], ['tram','🚋','有轨电车'], ['flap','🪽','翅膀的一部分'], ['slab','🧱','厚石板'],
+          ['gasp','😮','一口气；倒吸气'], ['nest','🪺','鸟巢'], ['tent','⛺','帐篷'], ['desk','🪑','书桌'], ['belt','👖','腰带'],
+          ['stem','🌱','植物的茎'], ['step','👣','脚步'], ['vest','🦺','背心'], ['pest','🐜','害虫'], ['mitt','🧤','连指手套'],
+          ['sled','🛷','雪橇'], ['test','📝','测验'], ['doll','🪆','娃娃'], ['mess','🧹','杂乱'], ['milk','🥛','牛奶'],
+          ['silk','🧵','丝绸'], ['disk','💿','光盘'], ['list','📋','清单'], ['twig','🌿','小树枝'], ['skin','👋','皮肤'],
+          ['clip','📎','夹子'], ['mint','🌿','薄荷糖'], ['hill','⛰️','小山'], ['fist','✊','拳头'], ['grip','✊','握力'],
+          ['drip','💧','一滴水'], ['slip','📄','纸条'], ['pill','💊','药片'], ['frog','🐸','青蛙'], ['pond','🦆','池塘'],
+          ['spot','🔴','斑点'], ['stop','🛑','停止标志'], ['crop','🌾','庄稼'], ['blob','🟣','一团；一滴'], ['drop','💧','一滴'],
+          ['clog','👞','木底鞋'], ['slot','🕳️','狭槽'], ['moss','🌿','苔藓'], ['boss','🧑‍💼','老板'], ['drum','🥁','鼓'],
+          ['slug','🐌','蛞蝓'], ['plug','🔌','插头'], ['club','🏏','球棒；俱乐部'], ['lump','🟤','小块'], ['bump','🟠','凸起'],
+          ['jump','⬆️','跳跃'], ['dust','🌫️','灰尘'], ['rust','🟠','锈'], ['gulp','🥤','一大口']
         ]},
         { vowel: 'Christmas', group: 'Christmas words', words: [
           ['gift','🎁','礼物'], ['tree','🎄','圣诞树'], ['star','⭐','星星'], ['snow','❄️','雪'], ['elf','🧝','小精灵'], ['santa','🎅','圣诞老人'], ['reindeer','🦌','驯鹿'], ['sleigh','🛷','雪橇'], ['snowman','⛄','雪人'], ['bell','🔔','铃铛'], ['lights','💡','彩灯'], ['card','💌','卡片'], ['stocking','🧦','圣诞袜'], ['sock','🧦','袜子'], ['wreath','🌿','花环'], ['angel','👼','天使'], ['candle','🕯️','蜡烛'], ['candy','🍬','糖果'], ['cookie','🍪','饼干'], ['cake','🍰','蛋糕'], ['pudding','🍮','布丁'], ['cracker','🎉','圣诞拉炮'], ['ornament','🎄','圣诞装饰'], ['ribbon','🎀','丝带'], ['bow','🎀','蝴蝶结'], ['toy','🧸','玩具'], ['party','🎉','派对'], ['holly','🌿','冬青'], ['chimney','🏠','烟囱'], ['ham','🍖','火腿']
@@ -279,6 +300,8 @@
       const slotsEl = document.querySelector('#slots');
       const tilesEl = document.querySelector('#tiles');
       const statusEl = document.querySelector('#status');
+      const starCountEl = document.querySelector('#starCount');
+      const streakCountEl = document.querySelector('#streakCount');
       const restart = document.querySelector('#restart');
       const hearWordButton = document.querySelector('#hearWord');
       const wordEl = document.querySelector('#word');
@@ -305,6 +328,34 @@
       let heardBeforeDrag = false;
       let voiceRequest = 0;
       let activeDrag = null;
+      let stars = 0;
+      let streak = 0;
+      try { stars = Number(window.localStorage.getItem('soundSpellSingV2Stars')) || 0; } catch (_) {}
+      function updateScore() {
+        starCountEl.textContent = `⭐ ${stars} ${stars === 1 ? 'star' : 'stars'}`;
+        streakCountEl.textContent = `🔥 ${streak} ${streak === 1 ? 'word' : 'words'} in a row`;
+      }
+      function throwConfetti() {
+        const layer = document.createElement('div');
+        layer.className = 'confetti-layer';
+        layer.setAttribute('aria-hidden', 'true');
+        const bits = ['⭐','✨','🎉','💛','🌈'];
+        for (let i = 0; i < 28; i++) {
+          const bit = document.createElement('span');
+          bit.className = 'confetti-piece';
+          bit.textContent = bits[Math.floor(Math.random() * bits.length)];
+          bit.style.left = `${Math.random() * 100}%`;
+          bit.style.animationDelay = `${Math.random() * 0.35}s`;
+          layer.append(bit);
+        }
+        document.body.append(layer);
+        setTimeout(() => layer.remove(), 2300);
+      }
+      function awardStar() {
+        stars += 1; streak += 1;
+        try { window.localStorage.setItem('soundSpellSingV2Stars', String(stars)); } catch (_) {}
+        updateScore(); throwConfetti();
+      }
 
       const phonemeAudioCache = new Map();
       function preloadPhoneme(src) {
@@ -477,7 +528,7 @@
         ornament: ['or','n','a','m','e','n','t'], ribbon: ['r','i','bb','o','n'], bow: ['b','ow'], toy: ['t','oy'], party: ['p','ar','t','y'],
         holly: ['h','o','ll','y'], chimney: ['ch','i','m','n','ey']
       };
-      const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
+      const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', ss:'s', ff:'f', tt:'t', mm:'m', nn:'n', gg:'g', zz:'z', cc:'k', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
       function soundChunksForWord(word) {
         if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
         const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
@@ -579,7 +630,8 @@
         render();
         if (pieces.every(item => item.slot !== null)) {
           completed = true;
-          statusEl.textContent = 'Great job!';
+          statusEl.textContent = 'Amazing! +1 star!';
+          awardStar();
           soundPromise.then(showMemoryScreen);
         }
       }
@@ -662,6 +714,7 @@
       nextWordButton.addEventListener('click', chooseNextWord);
       wordChoice.value = answer;
       lessonChoice.value = soundLessons[0].id;
+      updateScore();
       start();
     })();
   </script>
