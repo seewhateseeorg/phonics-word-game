@@ -35,6 +35,17 @@ const scenes=[
  {title:'At snack time',icon:'🍎',steps:[
   {prompt:'Would you like an apple?',meaning:'你想吃一个苹果吗？',choices:[{icon:'🍎',text:'Yes, please!',meaning:'好的，谢谢！'},{icon:'😋',text:'Yes, that sounds yummy!',meaning:'好呀，听起来很好吃！'}]},
   {prompt:'Here you are.',meaning:'给你。',choices:[{icon:'😊',text:'Thank you!',meaning:'谢谢你！'},{icon:'💛',text:'Thanks so much!',meaning:'非常感谢！'}]}
+ ]},
+ {title:'Rest time',icon:'🛏️',steps:[
+  {prompt:'It’s rest time.',meaning:'现在是休息时间。',choices:[{icon:'😌',text:'Okay, I’m ready to rest.',meaning:'好的，我准备休息了。'},{icon:'🧸',text:'Can I have my blanket?',meaning:'我可以拿我的毯子吗？'}]},
+  {prompt:'Would you like a story?',meaning:'你想听一个故事吗？',choices:[{icon:'📖',text:'Yes, please.',meaning:'好的，请讲吧。'},{icon:'💤',text:'No, thank you. I’d like to rest.',meaning:'不用了，谢谢。我想休息。'}]},
+  {prompt:'Time to wake up.',meaning:'该起床啦。',choices:[{icon:'🌞',text:'Good morning!',meaning:'早上好！'},{icon:'😊',text:'I had a lovely rest.',meaning:'我休息得很舒服。'}]}
+ ]},
+ {title:'Toilet time',icon:'🚻',steps:[
+  {prompt:'I need to go to the toilet.',meaning:'我想上厕所。',choices:[{icon:'🙋',text:'Can you help me, please?',meaning:'可以请你帮帮我吗？'},{icon:'🚪',text:'Can I go now, please?',meaning:'我现在可以去吗？'}]},
+  {prompt:'Do you need help?',meaning:'你需要帮忙吗？',choices:[{icon:'🤝',text:'Yes, please.',meaning:'好的，请帮帮我。'},{icon:'🙂',text:'I can do it myself, thank you.',meaning:'我可以自己来，谢谢你。'}]},
+  {prompt:'Are you all finished?',meaning:'你上完厕所了吗？',choices:[{icon:'✅',text:'Yes, I am.',meaning:'是的，我好了。'},{icon:'🧼',text:'Can I wash my hands, please?',meaning:'我可以去洗手吗？'}]},
+  {prompt:'The soap is right here.',meaning:'肥皂就在这里。',choices:[{icon:'🫧',text:'Thank you!',meaning:'谢谢你！'},{icon:'👐',text:'I know how to wash my hands.',meaning:'我知道怎么洗手。'}]}
  ]}
 ];
 const $=id=>document.getElementById(id), scenario=$('scenario'), stepEl=$('step'), promptEl=$('prompt'), optionsEl=$('options'), statusEl=$('status'), hearPrompt=$('hearPrompt'), hearExchange=$('hearExchange'), next=$('next'), sceneIcon=$('sceneIcon');
