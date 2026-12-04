@@ -684,7 +684,8 @@
           return;
         }
         const index = Number(dropZone.dataset.index);
-        if (piece.targetIndex !== index) return; // 放错位置时字母留在原处。
+        const expectedChunk = soundChunksForWord(answer)[index]?.chunk;
+        if (piece.chunk !== expectedChunk) return; // 相同音块可互换位置；不匹配的音块留在原处。
         const displaced = pieces.find(item => item.slot === index);
         if (displaced) displaced.slot = null;
         piece.slot = index;
