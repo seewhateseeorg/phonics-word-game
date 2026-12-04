@@ -12,6 +12,10 @@
     .brand { margin:0 0 18px; color:#536985; font-size:.9rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
     .brand span { display:inline-block; margin-left:6px; padding:4px 8px; border-radius:999px; background:#fff0cb; color:#92600c; letter-spacing:.04em; }
     .version-link { margin:10px 0 0; font-size:.85rem; }
+    .version-hub { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:0 0 22px; padding:12px; border-radius:18px; background:#f5f8ff; }
+    .version-hub .hub-label { width:100%; color:#718096; font-size:.82rem; font-weight:700; }
+    .version-hub a { display:inline-block; padding:9px 13px; border:1px solid #dbe4f4; border-radius:999px; background:#fff; color:#315dcc; font-size:.88rem; font-weight:700; text-decoration:none; }
+    .version-hub a[aria-current="page"] { border-color:#4778f5; background:#4778f5; color:#fff; }
     .version-link a { color:#526b9f; }
     h1 { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
     .help { margin:0; color:var(--muted); }
@@ -79,6 +83,12 @@
 <body>
   <main>
     <p class="brand">Sound and Spell <span>1.0</span></p>
+    <nav class="version-hub" aria-label="Explore game versions">
+      <span class="hub-label">Explore the Sound and Spell games</span>
+      <a href="./index.html" aria-current="page">🔤 Spelling 1.0</a>
+      <a href="./sound-and-spell-v1.1.0.html">💬 Daily talk 1.1.0</a>
+      <a href="./sound-spell-and-sing-v2.html">🎵 Sound, Spell and Sing 2.0</a>
+    </nav>
     <section id="puzzleScreen" class="puzzle-screen">
       <h1>Put the sound chunks in place!</h1>
       <p class="help">Listen to the word, then drag each sound chunk.</p>
@@ -118,7 +128,6 @@
       <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
     </section>
     <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
-    <p class="version-link"><a href="./sound-spell-and-sing-v2.html">Try Sound, Spell and Sing v2.0</a></p>
   </main>
   <script>
     (() => {
