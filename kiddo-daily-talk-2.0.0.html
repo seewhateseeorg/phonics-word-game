@@ -16,7 +16,7 @@
 <div class="scene" role="img" aria-label="Kindergarten friends greeting each other">
 <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="560" height="260" fill="#e6f6ff"/><circle cx="470" cy="48" r="27" fill="#ffd76a"/><path d="M0 178h560v82H0z" fill="#d8f0cb"/><rect x="32" y="89" width="208" height="112" rx="8" fill="#fff8e7" stroke="#e6b85c" stroke-width="5"/><path d="M18 94 136 28l119 66" fill="#ef8e69" stroke="#db795c" stroke-width="6"/><rect x="116" y="135" width="44" height="66" rx="4" fill="#92c6ed"/><text x="136" y="120" text-anchor="middle" font-size="17" font-family="system-ui" font-weight="700" fill="#54708c">KINDY</text><g transform="translate(315 107)"><circle cx="42" cy="30" r="25" fill="#f5c6a5"/><path d="M18 28q1-29 27-27 24 3 23 29-12-12-50-2" fill="#664437"/><path d="M15 64q27-20 54 0l11 73H5z" fill="#77a8f7"/><path d="M18 79 0 45M68 78l18-32" stroke="#f5c6a5" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="32" r="2.5"/><circle cx="51" cy="32" r="2.5"/><path d="M35 43q8 8 16 0" fill="none" stroke="#a95353" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(420 112)"><circle cx="42" cy="30" r="25" fill="#d99b70"/><path d="M17 27q4-30 31-25 22 3 22 28-18-13-53-3" fill="#382d2a"/><path d="M15 64q27-20 54 0l11 73H5z" fill="#f29b67"/><path d="M18 79 0 48M68 78l18-31" stroke="#d99b70" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="32" r="2.5"/><circle cx="51" cy="32" r="2.5"/><path d="M35 43q8 8 16 0" fill="none" stroke="#a95353" stroke-width="3" stroke-linecap="round"/></g><path d="M280 40c-18-22-42 5 0 35 42-30 18-57 0-35" fill="#f58da5"/><path d="M286 75v34" stroke="#d76f8b" stroke-width="3"/></svg><span class="scene-badge" id="sceneIcon" aria-hidden="true">👋</span>
 </div>
-<article class="talk-card"><div class="step" id="step"></div><div class="prompt" id="prompt"></div><div class="actions"><button class="button secondary" id="hearPrompt" type="button">🔊 Hear and understand</button></div><h2>What would you say?</h2><div class="options" id="options"></div><p class="status" id="status" aria-live="polite"></p><div class="actions"><button class="button secondary" id="hearExchange" type="button" hidden>🔊 Hear again</button><button class="button" id="next" type="button" hidden>Next ➜</button></div></article>
+<article class="talk-card"><div class="step" id="step"></div><div class="prompt" id="prompt"></div><div class="actions"><button class="button secondary" id="hearPrompt" type="button">🔊 Hear prompt</button></div><h2>What would you say?</h2><div class="options" id="options"></div><p class="status" id="status" aria-live="polite"></p><div class="actions"><button class="button secondary" id="hearExchange" type="button" hidden>🔊 Hear exchange</button><button class="button" id="next" type="button">Next ➜</button></div></article>
 <p class="footer">English and Mandarin audio use the voices available in this device’s browser.</p>
 </main>
 <script>
@@ -45,7 +45,32 @@ function celebrate(){const layer=document.createElement('div');layer.className='
 function awardStar(){stars++;streak++;try{localStorage.setItem('soundSpellSingV2Stars',String(stars))}catch(_){}updateScore();celebrate()}
 function speak(text,language){if(!('speechSynthesis'in window))return Promise.resolve();return new Promise(resolve=>{const u=new SpeechSynthesisUtterance(text);u.lang=language;u.rate=language.startsWith('zh') ? 0.88 : 0.82;u.volume=.78;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-au')):null)||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-gb')):null)||voices.find(v=>v.lang.toLowerCase().startsWith(language.split('-')[0]));if(voice)u.voice=voice;let done=false;const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};const timer=setTimeout(finish,9000);u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)})}
 async function speakExchange(x){window.speechSynthesis?.cancel();await speak(x.prompt,'en-AU');await speak(x.promptMeaning,'zh-CN');if(x.reply){await speak(x.reply,'en-AU');await speak(x.replyMeaning,'zh-CN')}}
-function render(){const scene=scenes[sceneIndex],x=scene.steps[stepIndex];selection=null;sceneIcon.textContent=scene.icon;stepEl.textContent=`${scene.title} · ${stepIndex+1} of ${scene.steps.length}`;promptEl.textContent=x.prompt;optionsEl.replaceChildren();statusEl.textContent='';hearExchange.hidden=true;next.hidden=true;x.choices.forEach(choice=>{const b=document.createElement('button');b.type='button';b.className='option';b.textContent=`${choice.icon}　${choice.text}`;b.onclick=async()=>{if(selection)return;selection={prompt:x.prompt,promptMeaning:x.meaning,reply:choice.text,replyMeaning:choice.meaning};statusEl.textContent='Lovely choice! Both answers are great.';[...optionsEl.querySelectorAll('button')].forEach(q=>q.disabled=true);hearExchange.hidden=false;next.hidden=false;const isLast=stepIndex===scene.steps.length-1;next.textContent=isLast?(sceneIndex===scenes.length-1?'Finish and start again ↻':'Next scene ➜'):'Next ➜';await speakExchange(selection);if(isLast){statusEl.textContent='You finished the scene! +1 star!';awardStar()}};optionsEl.append(b)});hearPrompt.onclick=()=>speakExchange({prompt:x.prompt,promptMeaning:x.meaning});hearExchange.onclick=()=>selection&&speakExchange(selection);next.onclick=()=>{if(stepIndex<scene.steps.length-1)stepIndex++;else{stepIndex=0;sceneIndex=(sceneIndex+1)%scenes.length}render()}}
+function render(){
+ const scene=scenes[sceneIndex],x=scene.steps[stepIndex];
+ window.speechSynthesis?.cancel();selection=null;sceneIcon.textContent=scene.icon;
+ stepEl.textContent=`${scene.title} · ${stepIndex+1} of ${scene.steps.length}`;promptEl.textContent=x.prompt;
+ optionsEl.replaceChildren();statusEl.textContent='';hearExchange.hidden=true;next.hidden=false;
+ next.textContent=stepIndex===scene.steps.length-1?(sceneIndex===scenes.length-1?'Finish and start again ↻':'Next scene ➜'):'Next ➜';
+ x.choices.forEach(choice=>{
+  const b=document.createElement('button');b.type='button';b.className='option';b.textContent=`${choice.icon}　${choice.text}`;
+  b.onclick=()=>{
+   if(selection)return;
+   selection={prompt:x.prompt,promptMeaning:x.meaning,reply:choice.text,replyMeaning:choice.meaning};
+   statusEl.textContent='Lovely choice! Both answers are great.';
+   [...optionsEl.querySelectorAll('button')].forEach(q=>q.disabled=true);
+   hearExchange.hidden=false;
+   if(stepIndex===scene.steps.length-1){statusEl.textContent='You finished the scene! +1 star!';awardStar()}
+  };
+  optionsEl.append(b)
+ });
+ hearPrompt.onclick=()=>speakExchange({prompt:x.prompt,promptMeaning:x.meaning});
+ hearExchange.onclick=()=>selection&&speakExchange(selection);
+ next.onclick=()=>{
+  if(stepIndex<scene.steps.length-1)stepIndex++;
+  else{stepIndex=0;sceneIndex=(sceneIndex+1)%scenes.length;scenario.value=String(sceneIndex)}
+  render()
+ }
+}
 scenes.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.title;scenario.append(o)});scenario.onchange=()=>{sceneIndex=Number(scenario.value);stepIndex=0;render()};updateScore();render();
 })();
 </script></body></html>
