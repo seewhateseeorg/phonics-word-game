@@ -12,10 +12,18 @@
     .brand { margin:0 0 18px; color:#536985; font-size:.9rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
     .brand span { display:inline-block; margin-left:6px; padding:4px 8px; border-radius:999px; background:#fff0cb; color:#92600c; letter-spacing:.04em; }
     .version-link { margin:10px 0 0; font-size:.85rem; }
-    .version-hub { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:0 0 22px; padding:12px; border-radius:18px; background:#f5f8ff; }
-    .version-hub .hub-label { width:100%; color:#718096; font-size:.82rem; font-weight:700; }
-    .version-hub a { display:inline-block; padding:9px 13px; border:1px solid #dbe4f4; border-radius:999px; background:#fff; color:#315dcc; font-size:.88rem; font-weight:700; text-decoration:none; }
-    .version-hub a[aria-current="page"] { border-color:#4778f5; background:#4778f5; color:#fff; }
+    .version-hub { margin:0 0 26px; padding:18px; border:1px solid #e5ecf8; border-radius:22px; background:linear-gradient(135deg,#f6f8ff,#f2fbf8); }
+    .version-hub .hub-label { margin:0 0 13px; color:#536985; font-size:.9rem; font-weight:800; }
+    .version-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .version-card { min-height:136px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:14px; border:1px solid #dfe7f5; border-radius:18px; background:#fff; color:#24324a; text-align:left; text-decoration:none; box-shadow:0 4px 12px #3045680a; transition:transform .16s ease,box-shadow .16s ease; }
+    .version-card:hover { transform:translateY(-3px); box-shadow:0 10px 20px #30456817; }
+    .version-card:focus-visible { outline:3px solid #f5b942; outline-offset:3px; }
+    .version-card .card-icon { font-size:1.6rem; }
+    .version-card strong { font-size:.9rem; line-height:1.25; }
+    .version-card small { color:#718096; font-size:.75rem; line-height:1.35; }
+    .version-card[aria-current="page"] { border-color:#7598fa; background:linear-gradient(160deg,#edf2ff,#fff); box-shadow:0 5px 15px #4778f51c; }
+    .version-card[aria-current="page"]::after { content:'You are here'; margin-top:auto; color:#315dcc; font-size:.68rem; font-weight:800; }
+    @media (max-width:560px) { .version-hub { padding:14px; } .version-cards { grid-template-columns:1fr; } .version-card { min-height:unset; display:grid; grid-template-columns:38px 1fr; align-items:center; column-gap:10px; padding:11px 13px; } .version-card .card-icon { grid-row:span 2; } .version-card[aria-current="page"]::after { grid-column:2; margin:0; } }
     .version-link a { color:#526b9f; }
     h1 { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
     .help { margin:0; color:var(--muted); }
@@ -83,12 +91,20 @@
 <body>
   <main>
     <p class="brand">Sound and Spell <span>1.0</span></p>
-    <nav class="version-hub" aria-label="Explore game versions">
-      <span class="hub-label">Explore the Sound and Spell games</span>
-      <a href="./index.html" aria-current="page">🔤 Spelling 1.0</a>
-      <a href="./sound-and-spell-v1.1.0.html">💬 Daily talk 1.1.0</a>
-      <a href="./sound-spell-and-sing-v2.html">🎵 Sound, Spell and Sing 2.0</a>
-    </nav>
+    <section class="version-hub" aria-label="Explore game versions">
+      <h1 class="hub-label">Choose how to play</h1>
+      <div class="version-cards">
+        <a class="version-card" href="#puzzleScreen" aria-current="page">
+          <span class="card-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0</strong><small>Build words with phonics sound chunks.</small>
+        </a>
+        <a class="version-card" href="./sound-and-spell-v1.1.0.html">
+          <span class="card-icon" aria-hidden="true">💬</span><strong>Daily talk 1.1.0</strong><small>Practise kindy conversations with pictures and audio.</small>
+        </a>
+        <a class="version-card" href="./sound-spell-and-sing-v2.html">
+          <span class="card-icon" aria-hidden="true">🎵</span><strong>Sound, Spell and Sing 2.0</strong><small>Spell, sing and collect stars.</small>
+        </a>
+      </div>
+    </section>
     <section id="puzzleScreen" class="puzzle-screen">
       <h1>Put the sound chunks in place!</h1>
       <p class="help">Listen to the word, then drag each sound chunk.</p>
