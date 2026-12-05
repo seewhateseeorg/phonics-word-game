@@ -9,14 +9,15 @@
 </head>
 <body><main>
 <p class="brand">Kiddo Daily Talk <span>2.0.0</span></p>
-<nav class="game-nav" aria-label="Game versions"><a href="./index.html">🔤 Sound and Spell 1.0</a><a href="#" aria-current="page">💬 Kiddo Daily Talk 2.0.0</a><a href="./fixed-collocations-3.0.0.html">🧩 Fixed Phrases 3.0.0</a></nav>
+<nav class="game-nav" aria-label="Game versions"><a href="./index.html">🔤 Sound and Spell 1.0.1</a><a href="#" aria-current="page">💬 Kiddo Daily Talk 2.0.0</a><a href="./fixed-collocations-3.0.0.html">🧩 Fixed Phrases 3.0.0</a></nav>
 <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 scenes in a row</span></div>
 <h1>Let’s talk at kindy!</h1><p class="help">Choose a scene, listen, then choose what you would say.</p>
 <div class="controls"><label for="scenario">Choose a scene:</label><select id="scenario" aria-label="Choose a conversation scene"></select></div>
+<p class="help" id="sceneGoal" hidden></p>
 <div class="scene" role="img" aria-label="Kindergarten friends greeting each other">
 <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="560" height="260" fill="#e6f6ff"/><circle cx="470" cy="48" r="27" fill="#ffd76a"/><path d="M0 178h560v82H0z" fill="#d8f0cb"/><rect x="32" y="89" width="208" height="112" rx="8" fill="#fff8e7" stroke="#e6b85c" stroke-width="5"/><path d="M18 94 136 28l119 66" fill="#ef8e69" stroke="#db795c" stroke-width="6"/><rect x="116" y="135" width="44" height="66" rx="4" fill="#92c6ed"/><text x="136" y="120" text-anchor="middle" font-size="17" font-family="system-ui" font-weight="700" fill="#54708c">KINDY</text><g transform="translate(315 107)"><circle cx="42" cy="30" r="25" fill="#f5c6a5"/><path d="M18 28q1-29 27-27 24 3 23 29-12-12-50-2" fill="#664437"/><path d="M15 64q27-20 54 0l11 73H5z" fill="#77a8f7"/><path d="M18 79 0 45M68 78l18-32" stroke="#f5c6a5" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="32" r="2.5"/><circle cx="51" cy="32" r="2.5"/><path d="M35 43q8 8 16 0" fill="none" stroke="#a95353" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(420 112)"><circle cx="42" cy="30" r="25" fill="#d99b70"/><path d="M17 27q4-30 31-25 22 3 22 28-18-13-53-3" fill="#382d2a"/><path d="M15 64q27-20 54 0l11 73H5z" fill="#f29b67"/><path d="M18 79 0 48M68 78l18-31" stroke="#d99b70" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="32" r="2.5"/><circle cx="51" cy="32" r="2.5"/><path d="M35 43q8 8 16 0" fill="none" stroke="#a95353" stroke-width="3" stroke-linecap="round"/></g><path d="M280 40c-18-22-42 5 0 35 42-30 18-57 0-35" fill="#f58da5"/><path d="M286 75v34" stroke="#d76f8b" stroke-width="3"/></svg><span class="scene-badge" id="sceneIcon" aria-hidden="true">👋</span>
 </div>
-<article class="talk-card"><div class="step" id="step"></div><div class="prompt" id="prompt"></div><div class="actions"><button class="button secondary" id="hearPrompt" type="button">🔊 Hear prompt</button></div><h2>What would you say?</h2><div class="options" id="options"></div><p class="status" id="status" aria-live="polite"></p><div class="actions"><button class="button secondary" id="hearExchange" type="button" hidden>🔊 Hear exchange</button><button class="button" id="next" type="button">Next ➜</button></div></article>
+<article class="talk-card"><div class="step" id="step"></div><div class="prompt" id="prompt"></div><div class="actions"><button class="button secondary" id="hearPrompt" type="button">🔊 Hear prompt</button></div><h2>What would you say?</h2><div class="options" id="options"></div><p class="status" id="status" aria-live="polite"></p><div class="actions"><button class="button secondary" id="hearExchange" type="button" hidden>🔊 Hear exchange</button><button class="button secondary" id="replay" type="button" hidden>Try another reply ↻</button><button class="button" id="next" type="button">Next ➜</button></div></article>
 <p class="footer">English and Mandarin audio use the voices available in this device’s browser.</p>
 </main>
 <script>
@@ -32,9 +33,19 @@ const scenes=[
   {prompt:'Do you want to play?',meaning:'你想玩吗？',choices:[{icon:'😃',text:'Yes, let’s play!',meaning:'好呀，我们一起玩！'},{icon:'🧸',text:'That sounds fun!',meaning:'听起来很有趣！'}]},
   {prompt:'What shall we play?',meaning:'我们玩什么呢？',choices:[{icon:'🧱',text:'Let’s build with blocks!',meaning:'我们来搭积木吧！'},{icon:'🪆',text:'Let’s play with dolls!',meaning:'我们来玩娃娃吧！'}]}
  ]},
- {title:'At snack time',icon:'🍎',steps:[
-  {prompt:'Would you like an apple?',meaning:'你想吃一个苹果吗？',choices:[{icon:'🍎',text:'Yes, please!',meaning:'好的，谢谢！'},{icon:'😋',text:'Yes, that sounds yummy!',meaning:'好呀，听起来很好吃！'}]},
-  {prompt:'Here you are.',meaning:'给你。',choices:[{icon:'😊',text:'Thank you!',meaning:'谢谢你！'},{icon:'💛',text:'Thanks so much!',meaning:'非常感谢！'}]}
+ {id:'snack-time',title:'At snack time',icon:'🍎',goal:'Practise saying yes, saying no, and thanking someone at snack time.',steps:[
+  {prompt:'Would you like an apple?',meaning:'你想吃一个苹果吗？',choices:[
+   {icon:'🍎',text:'Yes, please.',meaning:'好的，谢谢。',feedback:'“Yes, please” is a polite way to accept the apple.',followUp:
+    {prompt:'Here you are.',meaning:'给你。',choices:[
+     {icon:'😊',text:'Thank you!',meaning:'谢谢你！',feedback:'Say “Thank you” when someone gives you something.'},
+     {icon:'💛',text:'Thanks for the apple!',meaning:'谢谢你给我苹果！',feedback:'“Thanks for the apple” tells the teacher what you’re thankful for.'}
+    ]}},
+   {icon:'🙂',text:'No, thank you.',meaning:'不用了，谢谢。',feedback:'“No, thank you” is a polite way to say you don’t want an apple.',followUp:
+    {prompt:'That’s okay. Would you like some water instead?',meaning:'没关系。那你想喝点水吗？',choices:[
+     {icon:'💧',text:'Yes, please. I’d like some water.',meaning:'好的，谢谢。我想喝点水。',feedback:'You politely said no to the apple and yes to the water.'},
+     {icon:'👋',text:'No, thank you. I’m all right.',meaning:'不用了，谢谢。我现在不需要。',feedback:'“I’m all right” lets the teacher know you don’t need anything.'}
+    ]}}
+  ]}
  ]},
  {title:'Rest time',icon:'🛏️',steps:[
   {prompt:'It’s rest time.',meaning:'现在是休息时间。',choices:[{icon:'😌',text:'Okay, I’m ready to rest.',meaning:'好的，我准备休息了。'},{icon:'🧸',text:'Can I have my blanket?',meaning:'我可以拿我的毯子吗？'}]},
@@ -49,7 +60,9 @@ const scenes=[
  ]}
 ];
 const $=id=>document.getElementById(id), scenario=$('scenario'), stepEl=$('step'), promptEl=$('prompt'), optionsEl=$('options'), statusEl=$('status'), hearPrompt=$('hearPrompt'), hearExchange=$('hearExchange'), next=$('next'), sceneIcon=$('sceneIcon');
-let sceneIndex=0,stepIndex=0,selection=null,stars=0,streak=0;
+const sceneGoal=$('sceneGoal'), replay=$('replay');
+const linkedScene=scenes.findIndex(scene=>scene.id && `#${scene.id}`===window.location.hash);
+let sceneIndex=Math.max(0,linkedScene),stepIndex=0,selection=null,followUp=null,stars=0,streak=0;
 try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
 function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'scene':'scenes'} in a row`}
 function celebrate(){const layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');const bits=['⭐','✨','🎉','💛','🌈'];for(let i=0;i<28;i++){const bit=document.createElement('span');bit.className='confetti-piece';bit.textContent=bits[Math.floor(Math.random()*bits.length)];bit.style.left=`${Math.random()*100}%`;bit.style.animationDelay=`${Math.random()*.35}s`;layer.append(bit)}document.body.append(layer);setTimeout(()=>layer.remove(),2300)}
@@ -57,31 +70,50 @@ function awardStar(){stars++;streak++;try{localStorage.setItem('soundSpellSingV2
 function speak(text,language){if(!('speechSynthesis'in window))return Promise.resolve();return new Promise(resolve=>{const u=new SpeechSynthesisUtterance(text);u.lang=language;u.rate=language.startsWith('zh') ? 0.88 : 0.82;u.volume=.78;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-au')):null)||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-gb')):null)||voices.find(v=>v.lang.toLowerCase().startsWith(language.split('-')[0]));if(voice)u.voice=voice;let done=false;const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};const timer=setTimeout(finish,9000);u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)})}
 async function speakExchange(x){window.speechSynthesis?.cancel();await speak(x.prompt,'en-AU');await speak(x.promptMeaning,'zh-CN');if(x.reply){await speak(x.reply,'en-AU');await speak(x.replyMeaning,'zh-CN')}}
 function render(){
- const scene=scenes[sceneIndex],x=scene.steps[stepIndex];
+ const scene=scenes[sceneIndex],x=followUp || scene.steps[stepIndex];
+ const isBranching=Boolean(scene.goal);
+ const isLastStep=isBranching ? Boolean(followUp) : stepIndex===scene.steps.length-1;
+ sceneGoal.textContent=scene.goal || '';
+ sceneGoal.hidden=!scene.goal;
+ replay.hidden=true;
  window.speechSynthesis?.cancel();selection=null;sceneIcon.textContent=scene.icon;
- stepEl.textContent=`${scene.title} · ${stepIndex+1} of ${scene.steps.length}`;promptEl.textContent=x.prompt;
- optionsEl.replaceChildren();statusEl.textContent='';hearExchange.hidden=true;next.hidden=false;
- next.textContent=stepIndex===scene.steps.length-1?(sceneIndex===scenes.length-1?'Finish and start again ↻':'Next scene ➜'):'Next ➜';
+ stepEl.textContent=`${scene.title} · ${stepIndex+1} of ${isBranching ? 2 : scene.steps.length}`;promptEl.textContent=x.prompt;
+ optionsEl.replaceChildren();statusEl.textContent='';hearExchange.hidden=true;next.hidden=false;next.disabled=isBranching;
+ next.textContent=isLastStep?(sceneIndex===scenes.length-1?'Finish and start again ↻':'Next scene ➜'):'Next ➜';
  x.choices.forEach(choice=>{
   const b=document.createElement('button');b.type='button';b.className='option';b.textContent=`${choice.icon}　${choice.text}`;
   b.onclick=()=>{
    if(selection)return;
-   selection={prompt:x.prompt,promptMeaning:x.meaning,reply:choice.text,replyMeaning:choice.meaning};
-   statusEl.textContent='Lovely choice! Both answers are great.';
+   selection={prompt:x.prompt,promptMeaning:x.meaning,reply:choice.text,replyMeaning:choice.meaning,followUp:choice.followUp};
+   statusEl.textContent=choice.feedback || 'Lovely choice! Both answers are great.';
+   next.disabled=false;
    [...optionsEl.querySelectorAll('button')].forEach(q=>q.disabled=true);
    hearExchange.hidden=false;
-   if(stepIndex===scene.steps.length-1){statusEl.textContent='You finished the scene! +1 star!';awardStar()}
+   if(isLastStep){
+    statusEl.textContent=choice.feedback ? `${choice.feedback} +1 star!` : 'You finished the scene! +1 star!';
+    replay.hidden=!isBranching;
+    awardStar()
+   }
   };
   optionsEl.append(b)
  });
  hearPrompt.onclick=()=>speakExchange({prompt:x.prompt,promptMeaning:x.meaning});
  hearExchange.onclick=()=>selection&&speakExchange(selection);
  next.onclick=()=>{
-  if(stepIndex<scene.steps.length-1)stepIndex++;
-  else{stepIndex=0;sceneIndex=(sceneIndex+1)%scenes.length;scenario.value=String(sceneIndex)}
+  if(!isLastStep){
+   followUp=selection?.followUp || null;
+   stepIndex++;
+  }else{
+   sceneIndex=(sceneIndex+1)%scenes.length;
+   scenario.value=String(sceneIndex);
+   restartScene();
+   return;
+  }
   render()
  }
 }
-scenes.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.title;scenario.append(o)});scenario.onchange=()=>{sceneIndex=Number(scenario.value);stepIndex=0;render()};updateScore();render();
+function restartScene(){stepIndex=0;followUp=null;render()}
+replay.onclick=restartScene;
+scenes.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s.title;scenario.append(o)});scenario.value=String(sceneIndex);scenario.onchange=()=>{sceneIndex=Number(scenario.value);restartScene()};updateScore();render();
 })();
 </script></body></html>
