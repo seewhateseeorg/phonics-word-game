@@ -9,7 +9,7 @@
 </head>
 <body><main>
 <p class="brand">Fixed Phrases <span>3.0.0</span></p>
-<nav class="game-nav" aria-label="Game versions"><a href="./index.html">🔤 Sound and Spell 1.0</a><a href="./kiddo-daily-talk-2.0.0.html">💬 Kiddo Daily Talk 2.0.0</a><a href="#" aria-current="page">🧩 Fixed Phrases 3.0.0</a></nav>
+<nav class="game-nav" aria-label="Game versions"><a href="./index.html">🔤 Sound and Spell 1.0.1</a><a href="./kiddo-daily-talk-2.0.0.html">💬 Kiddo Daily Talk 2.0.0</a><a href="#" aria-current="page">🧩 Fixed Phrases 3.0.0</a></nav>
 <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 phrases in a row</span></div>
 <h1>Say it together!</h1><p class="help">Learn useful words that often go together.</p>
 <div class="controls"><label for="category">Choose a scene:</label><select id="category" aria-label="Choose a phrase category"></select></div>
@@ -51,7 +51,27 @@ const phrases=[
 {cat:'Play and outside',icon:'🪴',text:'water the plants',meaning:'给植物浇水'},
 {cat:'Play and outside',icon:'🍂',text:'pick up leaves',meaning:'捡起树叶'},
 {cat:'Play and outside',icon:'🤗',text:'give me a hug',meaning:'抱抱我'},
-{cat:'Play and outside',icon:'🫱',text:'hold my hand',meaning:'牵着我的手'}
+{cat:'Play and outside',icon:'🫱',text:'hold my hand',meaning:'牵着我的手'},
+{cat:'At home',icon:'📺',text:'turn on the TV',meaning:'打开电视机'},
+{cat:'At home',icon:'📺',text:'turn off the TV',meaning:'关掉电视机'},
+{cat:'At home',icon:'🪑',text:'sit down',meaning:'坐下'},
+{cat:'At home',icon:'🧍',text:'stand up',meaning:'站起来'},
+{cat:'At home',icon:'🧺',text:'do the laundry',meaning:'洗衣服'},
+{cat:'At home',icon:'🫧',text:'wash the clothes',meaning:'洗衣服'},
+{cat:'At home',icon:'👕',text:'fold the clothes',meaning:'叠衣服'},
+{cat:'At home',icon:'🧺',text:'put the clothes away',meaning:'把衣服收好'},
+{cat:'At home',icon:'🪟',text:'open the window',meaning:'打开窗户'},
+{cat:'At home',icon:'🪟',text:'close the window',meaning:'关上窗户'},
+{cat:'At home',icon:'🪟',text:'open the curtains',meaning:'拉开窗帘'},
+{cat:'At home',icon:'🪟',text:'close the curtains',meaning:'拉上窗帘'},
+{cat:'At home',icon:'💡',text:'turn on the light',meaning:'打开灯'},
+{cat:'At home',icon:'🌙',text:'turn off the light',meaning:'关灯'},
+{cat:'At home',icon:'🧽',text:'clean the table',meaning:'擦桌子'},
+{cat:'At home',icon:'🍽️',text:'set the table',meaning:'摆好餐具'},
+{cat:'At home',icon:'🧹',text:'vacuum the floor',meaning:'用吸尘器清洁地板'},
+{cat:'At home',icon:'🪴',text:'water the garden',meaning:'给花园浇水'},
+{cat:'At home',icon:'🐱',text:'feed the cat',meaning:'喂猫'},
+{cat:'At home',icon:'🥘',text:'cook dinner',meaning:'做晚餐'}
 ];
 const $=id=>document.getElementById(id),category=$('category');let active=[],index=0,done=false,stars=0,streak=0;try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
 function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'phrase':'phrases'} in a row`}
