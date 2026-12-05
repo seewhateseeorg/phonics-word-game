@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sound and Spell 1.0</title>
+  <title>Sound and Spell 1.0.1</title>
   <style>
     :root { color-scheme: light; --ink:#24324a; --muted:#718096; --blue:#4778f5; --pale:#edf3ff; --green:#16845b; }
     * { box-sizing:border-box; }
@@ -102,16 +102,16 @@
 </head>
 <body>
   <main>
-    <p class="brand">Sound and Spell <span>1.0</span></p>
+    <p class="brand">Sound and Spell <span>1.0.1</span></p>
     <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 words in a row</span></div>
     <section class="version-hub" aria-label="Explore game versions">
       <h1 class="hub-label">Choose how to play</h1>
       <div class="version-cards">
         <a class="version-card" href="#puzzleScreen" aria-current="page">
-          <span class="card-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0</strong><small>Free phonics and first words for beginners.</small>
+          <span class="card-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0.1</strong><small>Free phonics and first words for beginners.</small>
         </a>
-        <a class="version-card" href="./kiddo-daily-talk-2.0.0.html">
-          <span class="card-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.0</strong><small>Practise kindy conversations with pictures and audio.</small>
+        <a class="version-card" href="./kiddo-daily-talk-2.0.0.html#snack-time">
+          <span class="card-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.0</strong><small>Try Snack Time: listen and practise saying yes or no politely.</small>
         </a>
         <a class="version-card" href="./fixed-collocations-3.0.0.html">
           <span class="card-icon" aria-hidden="true">🧩</span><strong>Fixed Phrases 3.0.0</strong><small>Learn useful everyday word combinations.</small>
@@ -201,6 +201,32 @@
           ['slug','🐌','蛞蝓'], ['plug','🔌','插头'], ['club','🏏','球棒；俱乐部'], ['lump','🟤','小块'], ['bump','🟠','凸起'],
           ['jump','⬆️','跳跃'], ['dust','🌫️','灰尘'], ['rust','🟠','锈'], ['gulp','🥤','一大口']
         ]},
+        { vowel: 'Table and kitchen', group: 'Table and kitchen', words: [
+          ['bottle','🍼','水瓶'], ['jug','🫗','水壶'], ['mug','☕','马克杯'], ['glass','🥛','玻璃杯'], ['plate','🍽️','盘子'],
+          ['bowl','🥣','碗'], ['spoon','🥄','勺子'], ['fork','🍴','叉子'], ['knife','🔪','餐刀'], ['chopsticks','🥢','筷子'],
+          ['lunchbox','🍱','饭盒'], ['napkin','🧻','餐巾']
+        ]},
+        { vowel: 'Snacks and food', group: 'Snacks and food', words: [
+          ['popcorn','🍿','爆米花'], ['pretzel','🥨','椒盐卷饼'], ['yoghurt','🥣','酸奶'], ['cereal','🥣','早餐麦片'], ['toast','🍞','烤面包'],
+          ['sandwich','🥪','三明治'], ['chips','🍟','薯片'], ['biscuit','🍪','饼干'], ['cupcake','🧁','纸杯蛋糕'], ['carrot','🥕','胡萝卜']
+        ]},
+        { vowel: 'Home objects', group: 'Home objects', words: [
+          ['faucet','🚰','水龙头'], ['window','🪟','窗户'], ['door','🚪','门'], ['shower','🚿','淋浴'], ['toilet','🚽','厕所'],
+          ['bathtub','🛁','浴缸'], ['mirror','🪞','镜子'], ['towel','🧖','毛巾'], ['pillow','🛏️','枕头'], ['blanket','🛌','毯子'],
+          ['couch','🛋️','沙发'], ['clock','🕒','钟表'], ['basket','🧺','篮子']
+        ]},
+        { vowel: 'Appliances', group: 'Appliances', words: [
+          ['phone','📱','电话'], ['remote','🎮','遥控器'], ['radio','📻','收音机'], ['fridge','🧊','冰箱'], ['microwave','🍲','微波炉'],
+          ['kettle','🫖','水壶'], ['toaster','🍞','烤面包机'], ['oven','🔥','烤箱'], ['fan','🪭','风扇']
+        ]},
+        { vowel: 'Animals', group: 'Animals', words: [
+          ['zebra','🦓','斑马'], ['giraffe','🦒','长颈鹿'], ['monkey','🐒','猴子'], ['penguin','🐧','企鹅'], ['kangaroo','🦘','袋鼠'], ['koala','🐨','考拉']
+        ]},
+        { vowel: 'Long oo', group: 'Long oo words', words: [
+          ['moon','🌙','月亮'], ['food','🍲','食物'], ['boot','🥾','靴子'], ['tooth','🦷','牙齿'], ['goose','🪿','鹅'],
+          ['zoo','🦁','动物园'], ['room','🚪','房间'], ['broom','🧹','扫帚'], ['school','🏫','学校'], ['cool','😎','凉爽的'],
+          ['pool','🏊','游泳池'], ['tool','🔧','工具'], ['noon','☀️','中午'], ['balloon','🎈','气球'], ['scoop','🥄','一勺']
+        ]},
         { vowel: 'Christmas', group: 'Christmas words', words: [
           ['gift','🎁','礼物'], ['tree','🎄','圣诞树'], ['star','⭐','星星'], ['snow','❄️','雪'], ['elf','🧝','小精灵'], ['santa','🎅','圣诞老人'], ['reindeer','🦌','驯鹿'], ['sleigh','🛷','雪橇'], ['snowman','⛄','雪人'], ['bell','🔔','铃铛'], ['lights','💡','彩灯'], ['card','💌','卡片'], ['stocking','🧦','圣诞袜'], ['sock','🧦','袜子'], ['wreath','🌿','花环'], ['angel','👼','天使'], ['candle','🕯️','蜡烛'], ['candy','🍬','糖果'], ['cookie','🍪','饼干'], ['cake','🍰','蛋糕'], ['pudding','🍮','布丁'], ['cracker','🎉','圣诞拉炮'], ['ornament','🎄','圣诞装饰'], ['ribbon','🎀','丝带'], ['bow','🎀','蝴蝶结'], ['toy','🧸','玩具'], ['party','🎉','派对'], ['holly','🌿','冬青'], ['chimney','🏠','烟囱'], ['ham','🍖','火腿']
         ]},
@@ -266,6 +292,13 @@
           ]
         },
         {
+          id: 'long-oo', title: 'Long oo words',
+          rule: 'In these words, oo spells the long /uː/ sound (often /ʉː/ in Australian English). Listen for the same vowel team in each word.',
+          sounds: [
+            { letters: 'oo', ipa: '/uː/ (often /ʉː/)', pattern: 'moon', examples: ['moon','food','boot','tooth','goose','zoo','room','broom','school','cool','pool','tool','noon','balloon','scoop'] }
+          ]
+        },
+        {
           id: 'digraphs', title: 'Consonant digraphs',
           rule: 'A digraph is two letters working together to spell one consonant sound.',
           sounds: [
@@ -295,7 +328,8 @@
       const phonicademyAudio = letter =>
         `https://firebasestorage.googleapis.com/v0/b/phonicademy-70c20.firebasestorage.app/o/assets%2Faudio%2Fphonemes%2F${encodeURIComponent(letter)}.mp3?alt=media&token=11399b10-c5c4-41a1-b8f9-4b579bda437d`;
       const wordSoundOverrides = {
-        // 按“单词 + 字母位置”标注例外音；当前只配置了 u_short。
+        plate: { 2: 'ai' }, cereal: { 0: 's' }, cupcake: { 4: 'ai' }, phone: { 1: 'oa' }, remote: { 3: 'oa' },
+        microwave: { 6: 'ai' }, school: { 1: 'k' }, giraffe: { 0: 'j' }
       };
       const slotsEl = document.querySelector('#slots');
       const tilesEl = document.querySelector('#tiles');
@@ -514,6 +548,17 @@
       });
 
       const chunkOverrides = {
+        bottle: ['b','o','tt','l','e'], chopsticks: ['ch','o','p','s','t','i','ck','s'], popcorn: ['p','o','p','c','or','n'], pretzel: ['p','r','e','t','z','e','l'],
+        yoghurt: ['y','o','g','h','u','r','t'], cereal: ['c','e','r','i','a','l'], sandwich: ['s','a','n','d','w','i','ch'], biscuit: ['b','i','s','c','u','i','t'],
+        cupcake: ['c','u','p','c','a','k','e'], carrot: ['c','a','rr','o','t'], faucet: ['f','au','c','e','t'], window: ['w','i','n','d','ow'],
+        shower: ['sh','ow','er'], toilet: ['t','oi','l','e','t'], bathtub: ['b','a','th','t','u','b'], mirror: ['m','i','rr','or'], towel: ['t','ow','e','l'],
+        pillow: ['p','i','ll','ow'], blanket: ['b','l','a','n','k','e','t'], couch: ['c','ou','ch'], clock: ['c','l','o','ck'], basket: ['b','a','s','k','e','t'],
+        phone: ['ph','o','n','e'], remote: ['r','e','m','o','t','e'], radio: ['r','a','d','i','o'], fridge: ['f','r','i','d','ge'],
+        microwave: ['m','i','c','r','o','w','a','v','e'], kettle: ['k','e','tt','l','e'], toaster: ['t','oa','s','t','er'], oven: ['o','v','e','n'],
+        giraffe: ['g','i','r','a','ff','e'], monkey: ['m','o','n','k','ey'], penguin: ['p','e','n','g','u','i','n'], kangaroo: ['k','a','n','g','a','r','oo'],
+        moon: ['m','oo','n'], food: ['f','oo','d'], boot: ['b','oo','t'], tooth: ['t','oo','th'], goose: ['g','oo','s','e'], zoo: ['z','oo'],
+        room: ['r','oo','m'], broom: ['b','r','oo','m'], school: ['s','ch','oo','l'], cool: ['c','oo','l'], pool: ['p','oo','l'], tool: ['t','oo','l'],
+        noon: ['n','oo','n'], balloon: ['b','a','ll','oo','n'], scoop: ['s','c','oo','p'],
         apple: ['a','pp','l','e'], banana: ['b','a','n','a','n','a'], orange: ['o','r','a','n','ge'], grape: ['g','r','a','p','e'],
         mango: ['m','a','n','g','o'], pear: ['p','ear'], peach: ['p','ea','ch'], plum: ['p','l','u','m'], kiwi: ['k','i','w','i'],
         melon: ['m','e','l','o','n'], lemon: ['l','e','m','o','n'], lime: ['l','i','m','e'], cherry: ['ch','e','rr','y'], berry: ['b','e','rr','y'],
@@ -528,7 +573,7 @@
         ornament: ['or','n','a','m','e','n','t'], ribbon: ['r','i','bb','o','n'], bow: ['b','ow'], toy: ['t','oy'], party: ['p','ar','t','y'],
         holly: ['h','o','ll','y'], chimney: ['ch','i','m','n','ey']
       };
-      const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', ss:'s', ff:'f', tt:'t', mm:'m', nn:'n', gg:'g', zz:'z', cc:'k', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
+      const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', ss:'s', ff:'f', tt:'t', mm:'m', nn:'n', gg:'g', zz:'z', cc:'k', kn:'n', ph:'f', au:'or', ou:'ow', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
       function soundChunksForWord(word) {
         if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
         const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
@@ -553,7 +598,9 @@
       }
       function soundPathFor(piece) {
         const explicitSound = wordSoundOverrides[answer]?.[piece.targetIndex];
-        if (explicitSound) return phonemeAudio[explicitSound];
+        if (explicitSound === null) return null;
+        if (explicitSound) return explicitSound === 'u_short' ? phonemeAudio.u_short : phonicademyAudio(explicitSound);
+        if (piece.chunk === 'y' && piece.targetIndex === 0) return phonicademyAudio('y');
         const token = soundToken[piece.chunk] || piece.chunk;
         if (token === 'u_short') return phonemeAudio.u_short;
         if (piece.chunk === 'e' && /e$/.test(answer)) return null;
