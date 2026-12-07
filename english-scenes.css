@@ -1,0 +1,55 @@
+body.english-scenes { display:block; padding:0; background:#f1effb; }
+.english-scenes .practice-wrap { width:min(980px,calc(100% - 36px)); margin:auto; }
+.english-scenes .practice-header { min-height:72px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 0; }
+.english-scenes .practice-header > a { color:#302755; text-decoration:none; font-weight:750; }
+.english-scenes .practice-header .game-badges { margin:0; }
+.english-scenes .game-badges span { background:#e8ddfc; color:#45267f; }
+.english-scenes main.practice-main { width:100%; padding:0; border-radius:0; background:none; box-shadow:none; }
+.english-scenes .practice-hero {
+  position:relative; isolation:isolate; overflow:hidden; min-height:216px; display:grid; align-items:center;
+  padding:clamp(24px,6vw,56px); border-radius:26px; background:#312678; color:#fff; text-align:left; touch-action:pan-y;
+}
+.english-scenes .practice-hero h1 { margin:0 0 12px; font:700 clamp(2.25rem,7.4vw,5rem)/1.08 Georgia,serif; overflow-wrap:anywhere; }
+.english-scenes .practice-hero p { margin:0; color:#eee9ff; }
+.english-scenes .hero-tiles { position:absolute; z-index:-1; right:4%; top:50%; transform:translateY(-50%) rotate(-10deg); display:grid; grid-template-columns:repeat(2,clamp(54px,10vw,100px)); gap:10px; }
+.english-scenes .hero-tiles span { aspect-ratio:1; display:grid; place-items:center; border-radius:20px; background:#d3deff; color:#312678; font:700 clamp(1rem,3.5vw,2.5rem) Georgia,serif; }
+.english-scenes .hero-tiles span:nth-child(2) { background:#e4cffd; }
+.english-scenes .hero-tiles span:nth-child(3) { background:#f7f3ff; }
+.english-scenes .hero-tiles span:nth-child(4) { background:#b9caff; }
+.english-scenes .hero-controls { position:absolute; display:flex; gap:8px; right:14px; bottom:12px; }
+.english-scenes .hero-controls a {
+  width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
+  background:#ffffff21; color:#fff; font-size:1.25rem; font-weight:750; text-decoration:none;
+}
+.english-scenes .hero-controls a:hover { background:#ffffff42; }
+.english-scenes .practice-hero.slide-out { transform:translateX(var(--slide-distance)); opacity:0; transition:transform 160ms ease-in,opacity 160ms ease-in; }
+.english-scenes .scene-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 20px; text-align:left; }
+.english-scenes .scene-nav a {
+  display:grid; grid-template-columns:36px minmax(0,1fr); align-content:center; align-items:center; gap:4px 10px;
+  min-height:82px; padding:10px 13px; border-radius:14px; border:1px solid #dfd9f1;
+  background:white; color:#24324a; text-decoration:none;
+}
+.english-scenes .scene-nav a:hover,.english-scenes .scene-nav [aria-current="page"] { background:#e7e0fc; border-color:#a9a0d8; }
+.english-scenes .scene-nav .scene-icon { grid-row:span 2; display:grid; place-items:center; width:36px;height:36px; border:1px solid #dfd9f1; border-radius:10px; background:white; }
+.english-scenes .scene-nav small { color:#53627a; line-height:1.35; }
+.english-scenes .practice-content { margin:0 auto 32px; min-width:0; padding:clamp(18px,4vw,36px); background:#fff; border:1px solid #ded9ef; border-radius:22px; }
+.english-scenes .practice-screen-title { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
+.english-scenes .practice-footer { padding:10px 0 24px; border-top:1px solid #ded9ef; text-align:left; }
+.english-scenes .practice-footer .language-links { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:flex-start; margin:0; }
+.english-scenes .practice-footer .language-links a { display:inline-flex; align-items:center; min-height:44px; color:#315dcc; font-weight:700; }
+.english-scenes .practice-footer .credits { margin:4px 0 0; color:#53627a; font-size:.85rem; }
+.english-scenes .practice-footer .credits a { color:#435c98; }
+.english-scenes a:focus-visible { outline:3px solid #a64c24; outline-offset:3px; }
+.english-scenes .hero-controls a:focus-visible { outline-color:#fff; }
+@media(max-width:680px) {
+  .english-scenes .practice-hero { min-height:172px; padding-bottom:60px; }
+  .english-scenes .hero-tiles { right:0; opacity:.3; }
+  .english-scenes .scene-nav { gap:6px; }
+  .english-scenes .scene-nav a { grid-template-columns:1fr; justify-items:center; align-content:start; padding:9px 4px; text-align:center; }
+  .english-scenes .scene-nav .scene-icon { grid-row:auto; }
+  .english-scenes .scene-nav strong { font-size:.83rem; line-height:1.25; }
+  .english-scenes .scene-nav small { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .english-scenes .practice-hero.slide-out { transition:none; }
+}
