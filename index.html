@@ -71,6 +71,8 @@
     .memory-emoji { font-size:clamp(8rem,35vw,13rem); animation:happy-bounce 1.2s ease-in-out infinite; }
     @keyframes happy-bounce { 0%,100% { transform:translateY(2px) rotate(-2deg); } 50% { transform:translateY(-10px) rotate(2deg); } }
     .memory-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+    .language-links { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 16px; margin-top:12px; }
+    .language-links a { display:inline-flex; align-items:center; min-height:44px; color:#315dcc; font-weight:700; }
     .credits { margin:22px 0 0; color:#718096; font-size:.8rem; }
     .credits a { color:#526b9f; }
     .lesson-screen[hidden] { display:none; }
@@ -162,6 +164,7 @@
       <div id="soundList" class="sound-list"></div>
       <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
     </section>
+    <nav class="language-links" aria-label="Practice language"><a href="/">练习首页</a><a href="/chinese-growth.html" lang="zh-Hans">切换到中文练习 →</a></nav>
     <footer class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></footer>
   </main>
   <script>
