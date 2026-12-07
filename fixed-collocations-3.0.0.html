@@ -6,19 +6,44 @@
 <style>
 :root{color-scheme:light;--ink:#24324a;--muted:#718096;--blue:#4778f5;--green:#16845b}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(145deg,#fff8eb,#eef8ff);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}main{width:min(760px,100%);padding:clamp(20px,5vw,42px);border-radius:28px;background:#fff;box-shadow:0 20px 60px #3045681a;text-align:center}.brand{margin:0 0 16px;color:#536985;font-size:.9rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.brand span{margin-left:6px;padding:4px 8px;border-radius:999px;background:#fff0cb;color:#92600c;letter-spacing:.04em}.game-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 20px}.game-nav a{padding:8px 12px;border:1px solid #dfe7f5;border-radius:999px;color:#315dcc;text-decoration:none;font-size:.82rem;font-weight:700}.game-nav a[aria-current=page]{background:#4778f5;color:#fff;border-color:#4778f5}.game-badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}.game-badges span{padding:8px 13px;border-radius:999px;background:#fff6dc;color:#8a6113;font-weight:800}h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2rem)}.help{margin:0;color:var(--muted)}.controls{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.controls label{font-weight:650}.controls select{min-height:44px;max-width:100%;padding:9px 14px;border:1px solid #d7deeb;border-radius:14px;background:#fff;color:var(--ink);font:inherit}.phrase-card{width:min(100%,550px);margin:18px auto;padding:clamp(22px,6vw,42px);border:1px solid #f1e7cf;border-radius:26px;background:linear-gradient(145deg,#fff9e9,#f7fbff)}.picture{display:grid;place-items:center;width:clamp(112px,30vw,160px);aspect-ratio:1;margin:0 auto 16px;border-radius:36px;background:#fff;box-shadow:0 8px 24px #30456816;font-size:clamp(4rem,16vw,6.5rem);animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(2deg)}}.category{color:#6f819b;font-size:.88rem;font-weight:750}.phrase{margin:8px 0 12px;color:#315dcc;font-size:clamp(1.8rem,7vw,2.7rem);font-weight:850;line-height:1.15}.progress{color:var(--muted);font-size:.9rem;font-weight:700}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px auto}.button{min-height:46px;margin:0;padding:11px 17px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:750;cursor:pointer}.button.secondary{background:#e9efff;color:#315dcc}.button:disabled{opacity:.55;cursor:default}.button:focus-visible,.game-nav a:focus-visible,.controls select:focus-visible{outline:3px solid #f5b942;outline-offset:3px}.status{min-height:28px;color:var(--green);font-weight:750}.footer{margin:18px 0 0;color:var(--muted);font-size:.78rem}.confetti-layer{position:fixed;z-index:900;inset:0;overflow:hidden;pointer-events:none}.confetti-piece{position:absolute;top:-12vh;font-size:clamp(1.1rem,4vw,2rem);animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(120vh) rotate(540deg);opacity:.2}}@media(prefers-reduced-motion:reduce){.confetti-piece,.picture{animation-duration:2s}}
 </style>
+<link rel="stylesheet" href="./english-scenes.css">
+<script src="./english-scenes.js" defer></script>
 </head>
-<body><main>
-<p class="brand">Fixed Phrases <span>3.0.0</span></p>
-<nav class="game-nav" aria-label="Game versions"><a href="./index.html">🔤 Sound and Spell 1.0.1</a><a href="./kiddo-daily-talk-2.0.0.html">💬 Kiddo Daily Talk 2.0.0</a><a href="#" aria-current="page">🧩 Fixed Phrases 3.0.0</a></nav>
-<div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 phrases in a row</span></div>
-<h1>Say it together!</h1><p class="help">Learn useful words that often go together.</p>
+<body class="english-scenes">
+<div class="practice-wrap">
+  <header class="practice-header">
+    <a href="/">← Practice home</a>
+    <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 phrases in a row</span></div>
+  </header>
+  <main class="practice-main">
+    <section class="practice-hero" data-english-scenes aria-labelledby="english-scene-title">
+      <div><h1 id="english-scene-title">Fixed Phrases</h1><p>Get to know words that often go together.</p></div>
+      <div class="hero-tiles" aria-hidden="true"><span>brush</span><span>teeth</span><span>pack</span><span>bag</span></div>
+      <nav class="hero-controls" aria-label="Previous and next practice">
+        <a href="./kiddo-daily-talk-2.0.0.html#snack-time" data-direction="previous" aria-label="Previous practice: Kiddo Daily Talk">‹</a>
+        <a href="./index.html" data-direction="next" aria-label="Next practice: Sound and Spell">›</a>
+      </nav>
+    </section>
+    <nav class="scene-nav" aria-label="English practice">
+      <a href="./index.html"><span class="scene-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0.1</strong><small>Listen and build words from sound chunks.</small></a>
+      <a href="./kiddo-daily-talk-2.0.0.html#snack-time"><span class="scene-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.2</strong><small>Practise everyday conversations at kindy.</small></a>
+      <a href="./fixed-collocations-3.0.0.html" aria-current="page"><span class="scene-icon" aria-hidden="true">🧩</span><strong>Fixed Phrases 3.0.0</strong><small>Learn useful everyday word combinations.</small></a>
+    </nav>
+    <div class="practice-content">
+<h2 class="practice-screen-title">Say it together!</h2><p class="help">Learn useful words that often go together.</p>
 <div class="controls"><label for="category">Choose a scene:</label><select id="category" aria-label="Choose a phrase category"></select></div>
 <article class="phrase-card"><div class="picture" id="picture" aria-hidden="true">🪥</div><div class="category" id="categoryLabel"></div><div class="phrase" id="phrase"></div><div class="progress" id="progress"></div>
 <div class="actions"><button class="button secondary" id="listen" type="button">🔊 Listen and understand</button></div>
 <p class="status" id="status" aria-live="polite"></p>
 <div class="actions"><button class="button" id="learned" type="button">✨ I learned this phrase!</button><button class="button secondary" id="next" type="button">Next phrase ➜</button></div></article>
 <p class="footer">Tap to hear the phrase in English, then hear its meaning in Mandarin.</p>
-</main>
+    </div>
+  </main>
+  <footer class="practice-footer">
+    <nav class="language-links" aria-label="Practice language"><a href="/" lang="zh-Hans">练习首页</a><a href="/chinese-growth.html" lang="zh-Hans">切换到中文练习 →</a></nav>
+    <p class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></p>
+  </footer>
+</div>
 <script>
 (()=>{
 const phrases=[
