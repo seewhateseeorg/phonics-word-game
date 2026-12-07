@@ -101,70 +101,34 @@
     @media (max-width:420px) { .slot,.tile { min-width:58px; padding:0 10px; height:64px; } }
     @media (max-width:520px) { .sound-card { grid-template-columns:1fr 1fr; } .sound-card .examples { grid-column:1 / 3; } .sound-card button { grid-column:1 / 3; } }
 
-    body { display:block; padding:0; background:#f1effb; }
-    .practice-wrap { width:min(980px,calc(100% - 36px)); margin:auto; }
-    .practice-header { min-height:72px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 0; }
-    .practice-header > a { color:#302755; text-decoration:none; font-weight:750; }
-    .practice-header .game-badges { margin:0; text-align:center; }
-    .practice-header .game-badges span { background:#e8ddfc; color:#45267f; }
-    main.practice-main { width:100%; padding:0; border-radius:0; background:transparent; box-shadow:none; }
-    .practice-hero { position:relative; isolation:isolate; overflow:hidden; min-height:216px; display:grid; align-items:center; padding:clamp(24px,6vw,56px); border-radius:26px; background:#312678; color:#fff; text-align:left; }
-    .practice-hero h1 { margin:0 0 12px; font-family:Georgia,serif; font-size:clamp(2.5rem,7.4vw,5rem); line-height:1.08; }
-    .practice-hero p { margin:0; color:#eee9ff; }
-    .hero-tiles { position:absolute; z-index:-1; right:7%; top:50%; transform:translateY(-50%) rotate(-10deg); display:grid; grid-template-columns:repeat(2,clamp(54px,10vw,100px)); gap:10px; }
-    .hero-tiles span { aspect-ratio:1; display:grid; place-items:center; border-radius:20px; background:#d3deff; color:#312678; font:700 clamp(1.15rem,4vw,2.5rem) Georgia,serif; }
-    .hero-tiles span:nth-child(2) { background:#e4cffd; }
-    .hero-tiles span:nth-child(3) { background:#f7f3ff; }
-    .hero-tiles span:nth-child(4) { background:#b9caff; }
-    .practice-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:20px; align-items:start; margin:24px 0 32px; }
-    .practice-layout .version-hub { margin:0; padding:0; background:none; border:none; }
-    .practice-layout .version-cards { grid-template-columns:1fr; gap:8px; }
-    .practice-layout .version-card { min-height:64px; display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; column-gap:10px; padding:9px 12px; border-radius:14px; border-color:#dfd9f1; box-shadow:none; }
-    .practice-layout .version-card .card-icon { display:grid; place-items:center; grid-row:span 2; width:36px; height:36px; background:white; border:1px solid #dfd9f1; border-radius:10px; font-size:1.15rem; }
-    .practice-layout .version-card[aria-current="page"] { background:#e7e0fc; border-color:#a9a0d8; }
-    .practice-layout .version-card[aria-current="page"]::after { grid-column:2; margin:0; color:#4b3896; }
-    .practice-content { min-width:0; padding:clamp(18px,4vw,36px); background:#fff; border:1px solid #ded9ef; border-radius:22px; }
-    .practice-screen-title { margin:0 0 8px; font-size:clamp(1.4rem,4vw,2rem); }
     .lesson-screen .practice-screen-title { text-align:center; }
     .practice-content .science-fact { background:#f5f0ff; border-color:#e8dcfb; }
     .practice-content .science-fact h2,.practice-content .science-fact p { color:#433467; }
     .practice-content .science-fact button { background:#e8ddfc; color:#45267f; }
-    .practice-footer { padding:10px 0 24px; border-top:1px solid #ded9ef; text-align:left; }
-    .practice-footer .language-links { justify-content:flex-start; margin:0; }
-    .practice-footer .credits { margin:4px 0 0; }
-    @media(max-width:680px) {
-      .practice-layout { grid-template-columns:1fr; gap:12px; margin-top:14px; }
-      .practice-layout .version-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
-      .practice-hero { min-height:172px; }
-      .hero-tiles { right:0; opacity:.24; }
-    }
   </style>
+<link rel="stylesheet" href="./english-scenes.css">
+<script src="./english-scenes.js" defer></script>
 </head>
-<body>
-  <div class="practice-wrap">
+<body class="english-scenes">
+<div class="practice-wrap">
   <header class="practice-header">
     <a href="/">← Practice home</a>
     <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 words in a row</span></div>
   </header>
   <main class="practice-main">
-    <section class="practice-hero">
-      <div><h1>Sound and Spell</h1><p>Phonics · Everyday conversations · Useful phrases</p></div>
+    <section class="practice-hero" data-english-scenes aria-labelledby="english-scene-title">
+      <div><h1 id="english-scene-title">Sound and Spell</h1><p>Phonics · Everyday conversations · Useful phrases</p></div>
       <div class="hero-tiles" aria-hidden="true"><span>sh</span><span>ai</span><span>ee</span><span>oo</span></div>
+      <nav class="hero-controls" aria-label="Previous and next practice">
+        <a href="./fixed-collocations-3.0.0.html" data-direction="previous" aria-label="Previous practice: Fixed Phrases">‹</a>
+        <a href="./kiddo-daily-talk-2.0.0.html#snack-time" data-direction="next" aria-label="Next practice: Kiddo Daily Talk">›</a>
+      </nav>
     </section>
-    <div class="practice-layout">
-    <section class="version-hub" aria-label="Explore game versions">
-      <div class="version-cards">
-        <a class="version-card" href="#puzzleScreen" aria-current="page">
-          <span class="card-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0.1</strong><small>Free phonics and first words for beginners.</small>
-        </a>
-        <a class="version-card" href="./kiddo-daily-talk-2.0.0.html#snack-time">
-          <span class="card-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.0</strong><small>Try Snack Time: listen and practise saying yes or no politely.</small>
-        </a>
-        <a class="version-card" href="./fixed-collocations-3.0.0.html">
-          <span class="card-icon" aria-hidden="true">🧩</span><strong>Fixed Phrases 3.0.0</strong><small>Learn useful everyday word combinations.</small>
-        </a>
-      </div>
-    </section>
+    <nav class="scene-nav" aria-label="English practice">
+      <a href="./index.html" aria-current="page"><span class="scene-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.0.1</strong><small>Listen and build words from sound chunks.</small></a>
+      <a href="./kiddo-daily-talk-2.0.0.html#snack-time"><span class="scene-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.2</strong><small>Practise everyday conversations at kindy.</small></a>
+      <a href="./fixed-collocations-3.0.0.html"><span class="scene-icon" aria-hidden="true">🧩</span><strong>Fixed Phrases 3.0.0</strong><small>Learn useful everyday word combinations.</small></a>
+    </nav>
     <div class="practice-content">
     <section id="puzzleScreen" class="puzzle-screen">
       <h2 class="practice-screen-title">Put the sound chunks in place!</h2>
@@ -211,14 +175,13 @@
       <p class="lesson-note">IPA symbols are a sound map for grown-ups. English accents pronounce some vowels differently; the spelling pattern is a helpful clue, not a guarantee.</p>
     </section>
     </div>
-    </div>
   </main>
   <footer class="practice-footer">
-    <nav class="language-links" aria-label="Practice language"><a href="/">练习首页</a><a href="/chinese-growth.html" lang="zh-Hans">切换到中文练习 →</a></nav>
+    <nav class="language-links" aria-label="Practice language"><a href="/" lang="zh-Hans">练习首页</a><a href="/chinese-growth.html" lang="zh-Hans">切换到中文练习 →</a></nav>
     <p class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></p>
   </footer>
-  </div>
-  <script>
+</div>
+<script>
     (() => {
       const wordSets = [
         { vowel: 'Short a', group: '2-letter words', words: [
