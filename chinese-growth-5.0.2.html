@@ -6,17 +6,60 @@
 <meta name="description" content="为孩子设计的中文练习：偏旁拼字、日常对话、成语和古诗。">
 <title>大宝宝学习区 5.0.2</title>
 <link rel="stylesheet" href="./chinese-lessons.css?v=302-poem">
+<style>
+  body[data-area="older"] {
+    background-color: #345148;
+    background-image: linear-gradient(150deg, #2a433d55, #9a775036);
+    background-attachment: scroll;
+  }
+  body[data-area="older"] .ding-pattern {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .24;
+    background-image: url("./ding-art/oracle.svg"), url("./ding-art/bronze.svg"), url("./ding-art/seal.svg");
+    background-size: 116px 116px; background-repeat: repeat;
+    background-position: 0 0, 39px 39px, 78px 78px;
+    filter: invert(89%) sepia(32%) saturate(405%) hue-rotate(351deg);
+  }
+  body[data-area="older"] .wrap { position: relative; }
+  body[data-area="older"] .wrap > header a,
+  body[data-area="older"] .language-links a { color: #fff0cb; }
+  body[data-area="older"] .ding-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 28%); gap: 1rem;
+    background: linear-gradient(130deg, #233c35ee, #3e5b4ce8 66%, #826640dd);
+    border: 1px solid #cfb7818c;
+  }
+  .ding-hero img { display: block; width: 100%; max-height: 12rem; object-fit: contain; }
+  .ding-forms { margin: 1rem 0; padding: .65rem .9rem; border-radius: .8rem; background: #f7f0df; color: #2e4338; }
+  .ding-forms summary { cursor: pointer; font-weight: 750; }
+  .ding-forms ul { display: flex; flex-wrap: wrap; gap: .55rem; padding: 0; list-style: none; }
+  .ding-forms li { min-width: 5rem; border: 1px solid #cbb994; border-radius: .6rem; text-align: center; padding: .35rem; }
+  .ding-forms li img { display: block; width: 3.5rem; height: 3.5rem; margin: 0 auto; }
+  .ding-forms p { margin-bottom: .2rem; }
+  @media (max-width: 540px) {
+    body[data-area="older"] .ding-hero h1 { font-size: clamp(1.6rem, 7.2vw, 2.5rem); }
+    body[data-area="older"] .ding-hero { gap: .35rem; }
+  }
+</style>
 <script src="./chinese-vocabulary-data.js?v=302" defer></script>
-<script src="./chinese-lessons.js?v=302" defer></script>
+<script src="./chinese-lessons.js?v=303" defer></script>
 </head>
 <body data-area="older">
+<div class="ding-pattern" aria-hidden="true"></div>
 <div class="wrap">
-  <header><a href="./index.html">← 返回练习首页</a><span class="score" id="score">★ 0 颗星</span></header>
+  <header><a href="/">← 返回练习首页</a><span class="score" id="score">★ 0 颗星</span></header>
   <main>
-    <section class="hero">
+    <section class="hero ding-hero">
       <div><h1>大宝宝学习区</h1><p>日常对话 · 成语故事 · 古诗接句</p></div>
-      <div class="hero-art" aria-hidden="true"><span>木</span><span>田</span><span>月</span><span>山</span></div>
+      <img src="./ding-art/bronze-ding.png" alt="带两个立耳和三条腿的青铜鼎插画">
     </section>
+    <details class="ding-forms">
+      <summary>看看背景里的「鼎」怎么写</summary>
+      <ul>
+        <li><img src="./ding-art/oracle.svg" alt="">甲骨文</li>
+        <li><img src="./ding-art/bronze.svg" alt="">金文</li>
+        <li><img src="./ding-art/seal.svg" alt="">《说文》小篆</li>
+      </ul>
+      <p>背景选用三种代表字形。<a href="https://chardb.iis.sinica.edu.tw/evolution.jsp?cid=27546">查看「鼎」的其他古字形</a> · <a href="https://dict.variants.moe.edu.tw/dictView.jsp?ID=53322">查看汉碑异体记录</a></p>
+    </details>
     <nav class="area-tabs" aria-label="切换中文学习区">
       <a href="./chinese-growth.html" ><span aria-hidden="true">🌱</span> 小宝宝学习区 <small>4.0.2</small></a>
       <a href="./chinese-growth-5.0.2.html" aria-current="page"><span aria-hidden="true">🌳</span> 大宝宝学习区 <small>5.0.2</small></a>
@@ -73,7 +116,7 @@
       </section>
     </div>
   </main>
-  <footer><nav class="language-links" aria-label="练习首页"><a href="https://seewhateseeorg.github.io/">← 返回练习首页</a></nav></footer>
+  <footer><nav class="language-links" aria-label="练习首页"><a href="/">← 返回练习首页</a></nav></footer>
 </div>
 </body>
 </html>
