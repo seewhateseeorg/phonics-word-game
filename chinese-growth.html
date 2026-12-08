@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="为孩子设计的中文练习：偏旁拼字、日常对话、成语和古诗。">
+<title>汉字小园 4.0.2</title>
+<link rel="stylesheet" href="./chinese-lessons.css?v=302-play2">
+<script src="./chinese-vocabulary-data.js?v=302" defer></script>
+<script src="./chinese-lessons.js?v=302" defer></script>
+</head>
+<body data-area="younger">
+<div class="wrap">
+  <header><a href="./index.html">← 返回练习首页</a><span class="score" id="score">★ 0 颗星</span></header>
+  <main>
+    <section class="hero">
+      <div><h1>汉字小园</h1><p>看图认字 · 拼音认字 · 偏旁认字</p></div>
+      <div class="garden-play" role="img" aria-label="一个穿汉服的小朋友和熊猫坐在草地上玩球">
+        <div class="garden-play-ground" aria-hidden="true"></div>
+        <div class="garden-kid" aria-hidden="true">
+          <span class="kid-robe"></span>
+          <span class="kid-arm left"><i></i></span><span class="kid-arm right"><i></i></span>
+          <span class="kid-bun left"></span><span class="kid-bun right"></span><span class="kid-head"><i></i></span>
+          <span class="kid-shoe left"></span><span class="kid-shoe right"></span>
+        </div>
+        <div class="garden-panda" aria-hidden="true">
+          <span class="garden-panda-body"></span><span class="garden-panda-ear left"></span><span class="garden-panda-ear right"></span>
+          <span class="garden-panda-head"><i></i></span>
+          <span class="garden-panda-paw left"></span><span class="garden-panda-paw right"></span>
+          <span class="garden-panda-foot left"></span><span class="garden-panda-foot right"></span>
+        </div>
+        <span class="garden-ball" aria-hidden="true"></span>
+      </div>
+    </section>
+    <nav class="area-tabs" aria-label="切换中文学习区">
+      <a href="./chinese-growth.html" aria-current="page"><span aria-hidden="true">🌱</span> 小宝宝学习区 <small>4.0.2</small></a>
+      <a href="./chinese-growth-5.0.2.html" ><span aria-hidden="true">🌳</span> 大宝宝学习区 <small>5.0.2</small></a>
+    </nav>
+    <a class="vocab-entry" href="./chinese-vocabulary.html"><span aria-hidden="true">📚</span> 日常词库 <small id="vocab-entry-count"></small> <span aria-hidden="true">→</span></a>
+    <div class="layout">
+      <nav id="modes" aria-label="选择练习"></nav>
+      <section class="panel" id="exercise-panel" aria-labelledby="mode-title">
+        <nav class="activity-switch" id="dialogue-activities" aria-label="对话练习方式" hidden></nav>
+        <nav class="activity-switch" id="pinyin-activities" aria-label="拼音练习方式" hidden></nav>
+        <div class="bar"><h2 id="mode-title"></h2><span class="counter" id="counter"></span></div>
+        <progress id="progress" aria-label="本项完成进度"></progress>
+        <div class="question-picker" id="game-topic-picker" hidden>
+          <label for="game-topic">词语场景</label>
+          <select id="game-topic"></select>
+        </div>
+        <div class="question-picker">
+          <label id="question-picker-label" for="question-picker">选题</label>
+          <select id="question-picker"></select>
+        </div>
+        <div class="prompt"><p class="context" id="context"></p><h3 id="question" tabindex="-1"></h3><div class="picture-clue" id="picture-clue" hidden></div><div class="sentence" id="sentence" hidden><span id="sentence-before"></span><span id="sentence-after"></span></div></div>
+        <div class="actions"><button class="pill" id="listen">♫ 听题</button><button class="pill" id="hint">💡 提示</button></div>
+        <div id="slots-home"><div class="slots" id="slots" aria-label="放入答案" hidden></div></div>
+        <div class="choices" id="choices" aria-label="选项"></div>
+        <p class="status" id="status" role="status"><span id="status-icon" aria-hidden="true" hidden></span><span id="status-text"></span></p>
+        <div class="panda-feedback" id="panda-feedback" aria-hidden="true" hidden>
+          <span class="panda-face">🐼</span><span class="panda-bamboo">🎋</span><span class="panda-question">?</span>
+        </div>
+        <button class="pill" id="open-story" hidden>📖 听成语故事</button>
+        <section class="story" id="story" aria-label="成语故事" hidden>
+          <div class="story-art" id="story-art" aria-hidden="true"></div>
+          <p id="story-line" aria-live="polite"></p><div class="choices" id="story-choices" hidden></div>
+          <div class="actions"><button class="pill" id="story-listen">♫ 听这一幕</button><button class="pill" id="story-next">下一幕 →</button></div>
+          <details id="story-sources"><summary>给家长 · 故事出处与读音</summary><ul id="story-source-list"></ul></details>
+        </section>
+        <div class="result" id="result" hidden><span class="celebration" id="celebration" aria-hidden="true" hidden>⭐</span><div class="shape-pair" id="shape-pair" hidden></div><strong id="answer"></strong><p id="explanation"></p><button class="pill" id="read">♫ 听完整答案</button></div>
+        <div class="actions">
+          <button class="pill primary" id="check" disabled>检查答案</button>
+          <button class="pill" id="next">下一题 →</button>
+        </div>
+        <aside class="scene-vocab" id="scene-vocab" aria-labelledby="scene-vocab-title" hidden>
+          <h3 id="scene-vocab-title">这个场景的词</h3>
+          <div class="actions" id="scene-vocab-words"></div>
+          <a id="scene-vocab-link"></a>
+        </aside>
+        <p class="context" id="storage-note">练习进度保存在当前浏览器。</p>
+      </section>
+    </div>
+  </main>
+  <footer><nav class="language-links" aria-label="练习首页"><a href="https://seewhateseeorg.github.io/">← 返回练习首页</a></nav></footer>
+</div>
+</body>
+</html>
