@@ -9,9 +9,10 @@ const character = (word, pinyin, parts, distractors, clue, tip, detail, pictures
   choices:distractors, detail, speech:word + '。' + detail, pictures, layout, listen:clue
 });
 const spokenDialogue = line => line.replace(/^([^：]+)：/, '$1说，');
-const dialogue = (scene, line, answer, distractors, hint, detail, picture) => ({
-  context:scene + ' · 选一句合适的回答', prompt:line, answer, choices:distractors,
-  hint, detail, listen:spokenDialogue(line), speech:spokenDialogue(line) + ' ' + answer, pictures:picture ? [[picture, scene]] : []
+const dialogue = (scene, line, replies, hint, detail, picture) => ({
+  openDialogue:true, context:scene + ' · 你想怎么回答？', scene, prompt:line,
+  choices:replies.map(([text]) => text), pictureChoices:Object.fromEntries(replies),
+  hint, detail, listen:spokenDialogue(line), pictures:picture ? [[picture, scene]] : []
 });
 const idiom = (phrase, line, answer, distractors, hint, detail, pictures, pictureChoices, listen) => ({
   context:'看图补成语', prompt:line, answer, choices:distractors, hint, label:phrase,
@@ -124,20 +125,20 @@ const lessons = [
     character('从','cóng',['人','人'],['木','口'],'小朋友跟着老师，从教室走到操场。听一听，从。','前后两个人，把两个“人”并排放进空格。','看，一个人跟着另一个人。两个“人”并排，可以帮你记住“从”。',[['🚶','跟在后面的小朋友'],['🚶','走在前面的老师']])
   ]},
   {title:'日常对话', icon:'说', items:[
-    dialogue('早上见到老师','老师：小朋友，早上好！','老师，早上好！',['老师，再见！','我吃饱了。'],'见面时可以向老师问好。','跟读一遍，再试着把“老师”换成“奶奶”。','👋'),
-    dialogue('借彩笔','同桌：你需要什么？','请问，我可以借一下红色彩笔吗？',['这支笔太长了。','我已经写完了。'],'借东西时可以用“请问”开头。','还笔时可以说：“谢谢，这是你的彩笔。”','🖍️'),
-    dialogue('点心时间','妈妈：你想来一块苹果吗？','好呀，谢谢妈妈！',['妈妈，早上好！','苹果是红色的。'],'想吃就先回答，再说谢谢。','如果暂时不想吃，可以说：“不用了，谢谢。”','🍎'),
-    dialogue('听不清楚','朋友：我们待会儿在……见。','我没听清，你可以再说一遍吗？',['我昨天去过。','我们已经见过了。'],'可以请对方重复刚才的话。','也可以说：“你可以说慢一点吗？”','👂'),
-    dialogue('一起玩','小朋友：你想和我一起搭积木吗？','想呀！我们先搭一座桥吧。',['积木在盒子里。','我没带雨伞。'],'先回答想不想，再说说怎么一起玩。','跟读后，把“一座桥”换成“一个停车场”。','🧱'),
-    dialogue('不小心碰到了别人','同桌：哎呀，你碰到我的手了。','对不起，你还好吗？',['不用谢！','祝你生日快乐！'],'先道歉，再问问对方怎么样。','如果是对方向你道歉，你可以按自己的感受来回答。','🤝'),
-    dialogue('🏠 家里 · 收玩具','爸爸：玩完积木以后，我们把它们放哪儿？','放回盒子里吧，我来收。',['放在外面的沙滩上。','我想借一本书。'],'看一看玩具盒。','也可以问：“你能帮我一起收吗？”','🧸'),
-    dialogue('🏫 学校 · 借书','老师：你想借哪一本书？','我想借这本海洋动物书。',['沙子弄到鞋里了。','这条鱼游走了。'],'拿起想借的那本书。','跟读后，把“海洋动物”换成你喜欢的主题。','📚'),
-    dialogue('🛒 购物 · 买苹果','店员：你好，你想买什么？','我想买两个苹果，谢谢。',['我想在这儿钓鱼。','我们来搭桥吧。'],'告诉店员你想买什么、要几个。','试着把“两个苹果”换成“三根香蕉”。','🍎'),
-    dialogue('🏖️ 周末 · 看海','妈妈：站在这里，你看见什么了？','我看见海浪和一艘小船。',['我看见书包里的彩笔。','请把玩具放进盒子。'],'看看海面上有什么。','也可以说：“我听见海浪的声音。”','🌊'),
-    dialogue('🎣 周末 · 钓鱼','家人：你想先做什么？','我想先看看你怎么用鱼竿。',['我想称一称苹果。','我想去图书馆还书。'],'想学的时候，可以请家人先示范。','试着说：“你可以教我吗？”','🎣'),
-    dialogue('✂️ 周末 · 做手工','朋友：你的纸船需要什么颜色？','我想用蓝色的纸。',['我要把沙子倒进桶里。','我先把苹果洗干净。'],'说出想用的彩纸颜色。','也可以问：“你可以递给我一张蓝纸吗？”','🎨'),
-    dialogue('🧱 周末 · 搭积木','朋友：我们要怎么让这座塔站稳？','我们先在下面放两块大的积木。',['往小桶里倒一桶水。','我们去超市排队。'],'试试用大的积木做底。','搭好以后，可以请朋友一起数有几层。','🧱'),
-    dialogue('🏖️ 周末 · 玩沙子','朋友：我可以用一下你的小铲子吗？','可以，等我把这桶沙装满就给你。',['我想买两个苹果。','我刚听见海浪。'],'可以告诉朋友什么时候轮到他。','也可以说：“这边还有一把，我们一起玩吧。”','🏖️')
+    dialogue('早上见到老师','老师：小朋友，早上好！',[['老师，早上好！','👋'],['早上好！我今天带了新书。','📚'],['老师好！今天我们玩什么？','🧸']],'可以问好，也可以接着说一件事。','先打个招呼，再说说自己想说的话。','👋'),
+    dialogue('借彩笔','同桌：你需要什么？',[['请问，我可以借一下红色彩笔吗？','🖍️'],['我想用蓝色，可以借给我吗？','🔵'],['谢谢，我已经找到彩笔了。','🙏']],'想一想，你想借一支笔，还是已经找到了？','说清楚你要哪一种颜色，对方就知道怎么帮你。','🖍️'),
+    dialogue('点心时间','妈妈：你想来一块苹果吗？',[['好呀，谢谢妈妈！','🍎'],['不用了，谢谢。','👋'],['我想先喝点水，等会儿再吃。','💧']],'可以答应、婉拒，或说说你现在想做什么。','想吃和不想吃，都可以礼貌地说出来。','🍎'),
+    dialogue('听不清楚','朋友：我们待会儿在……见。',[['我没听清，你可以再说一遍吗？','👂'],['我们在哪儿见？','📍'],['你可以说慢一点吗？','🐢']],'想一想，你没听清的是哪一部分？','请对方再说一次，或者直接问见面的地方。','👂'),
+    dialogue('一起玩','小朋友：你想和我一起搭积木吗？',[['想呀！我们先搭一座桥吧。','🌉'],['好呀，我们搭一个停车场吧！','🚗'],['我想先画完这张画，等一下再来。','🎨']],'可以一起玩，也可以说等一下。','告诉朋友你想搭什么，或者什么时候有空。','🧱'),
+    dialogue('不小心碰到了别人','同桌：哎呀，你碰到我的手了。',[['对不起，你还好吗？','🤝'],['对不起，我帮你看看手吧。','✋'],['对不起，我刚才没看见，会小心一点。','👀']],'先道歉，再想想可以怎样关心对方。','可以问对方疼不疼、主动帮忙，或者说接下来会小心。','🤝'),
+    dialogue('🏠 家里 · 收玩具','爸爸：玩完积木以后，我们把它们放哪儿？',[['放回盒子里吧，我来收。','📦'],['放回玩具架上吧。','🧸'],['我有点忘了。你可以指给我看吗？','👀']],'想一想，这些玩具有自己的位置。','知道位置就说出来，忘了可以请家人指给你看。','🧸'),
+    dialogue('🏫 学校 · 借书','老师：你想借哪一本书？',[['我想借这本海洋动物书。','🐠'],['我想借那本恐龙故事书。','🦕'],['我还没选好，可以再看看吗？','📚']],'看一看你喜欢的书，也可以再挑一会儿。','可以直接说你喜欢哪一本，也可以请老师多给你一点时间。','📚'),
+    dialogue('🛒 购物 · 买苹果','店员：你好，你想买什么？',[['我想买两个苹果，谢谢。','🍎'],['请给我三根香蕉。','🍌'],['我先看看，谢谢。','👀']],'想买东西时，可以说出名字和数量。','如果还没想好，也可以先看看。','🍎'),
+    dialogue('🏖️ 周末 · 看海','妈妈：站在这里，你看见什么了？',[['我看见海浪和一艘小船。','⛵'],['我看见海鸥在天上飞。','🐦'],['我看见沙滩上有好多脚印。','👣']],'看看水面、天空和脚边。','站在同一个地方，每个人注意到的东西也可以不一样。','🌊'),
+    dialogue('🎣 周末 · 钓鱼','家人：你想先做什么？',[['我想先看看你怎么用鱼竿。','🎣'],['我想先找一个地方坐好。','🪑'],['我想先看看水里的小鱼。','🐟']],'想一想，到了湖边，你会先做哪件事？','你可以请家人做示范，也可以先看看周围。','🎣'),
+    dialogue('✂️ 周末 · 做手工','朋友：你的纸船需要什么颜色？',[['我想用蓝色的纸。','🔵'],['我想折一只黄色的船。','🟡'],['我们可以用红色和白色吗？','🔴']],'想想你喜欢哪种颜色，或者想不想搭配两种。','同一只纸船可以有很多种颜色。','🎨'),
+    dialogue('🧱 周末 · 搭积木','朋友：我们要怎么让这座塔站稳？',[['我们先在下面放两块大的积木。','🧱'],['先把歪掉的积木摆正吧。','↔️'],['我们试试把塔搭低一点。','⬇️']],'看看塔的底部和上面有没有歪。','加宽底部、摆正积木、把塔搭低，都可以试。','🧱'),
+    dialogue('🏖️ 周末 · 玩沙子','朋友：我可以用一下你的小铲子吗？',[['可以，等我把这桶沙装满就给你。','🪣'],['可以呀，给你，我们一起挖。','🤝'],['我还在用这把，那边还有一把。','🏖️']],'想一想，你已经用完了，还是还需要它？','可以现在分享、约好轮流，或者给朋友指另一把铲子。','🏖️')
   ]},
   {title:'成语练习', icon:'语', items:[
     idiom('画龙点睛','画龙点＿','睛',['晴','清'],'给龙点上的是眼睛。','比喻在关键处加上精彩的一笔。例句：结尾这句话给故事画龙点睛。', [['🖌️','画笔'],['🐉','龙'],['👁️','眼睛']], {睛:'👁️', 晴:'☀️', 清:'💧'}, '画龙点……画完龙，还要点上什么？'),
@@ -265,6 +266,10 @@ const vocabularyExercises = wordTopics.flatMap(topic => {
     return task;
   });
 }).sort((a, b) => Number(isAddedFamilyQuestion(a)) - Number(isAddedFamilyQuestion(b)));
+const vocabularyDisplayOrder = wordTopics.flatMap(topic => {
+  const words = typeof orderedVocabularyWords === 'function' ? orderedVocabularyWords(topic) : topic.words;
+  return words.map(word => vocabularyExercises.findIndex(question => question.answer === word));
+});
 const poemLines = [
   [['鹅','é','','e'],['鹅','é','','e'],['鹅','é','','e']],
   [['曲','qū','q','ü'],['项','xiàng','x','iang'],['向','xiàng','x','iang'],['天','tiān','t','ian'],['歌','gē','g','e']],
@@ -301,6 +306,7 @@ const storageKey = 'chinese-growth-v1';
 const keys = lessons.flatMap((lesson, mode) => lesson.items.map((_, index) => mode + ':' + index));
 const completed = new Set();
 const positions = lessons.map(() => 0);
+positions[vocabularyMode] = vocabularyDisplayOrder[0] ?? 0;
 let mode = modeOrder[0];
 const practiceParams = new URLSearchParams(window.location.search);
 let activeVocabularyTopic = wordTopics[0]?.id;
@@ -518,9 +524,11 @@ function renderPicks() {
         picks[0] = index;
         report('');
         renderPicks();
-        if (question.flagGame || question.autoCheck) checkAnswer();
-        if (!solved) el('choices').children[index].focus();
-        if (question.context.endsWith('选一句合适的回答') && window.speechSynthesis) speak(choice);
+        if (question.openDialogue && solved) {
+          el('answer').textContent = choice;
+          speak(choice);
+        } else if (question.flagGame || question.autoCheck || question.openDialogue) checkAnswer();
+        if (!solved || question.openDialogue) el('choices').children[index].focus();
       }
     });
     if (question.flagGame) {
@@ -541,7 +549,7 @@ function renderPicks() {
       control.classList.add('picture-choice');
       control.prepend(icon);
     }
-    control.disabled = solved || (hasSlots && picks.includes(index));
+    control.disabled = (solved && !question.openDialogue) || (hasSlots && picks.includes(index));
     if (hasSlots) {
       control.addEventListener('pointerdown', event => beginDrag(event, index));
       control.addEventListener('pointermove', moveDrag);
@@ -553,7 +561,7 @@ function renderPicks() {
     }
     return control;
   }));
-  el('check').hidden = solved || hasSlots || question.flagGame || question.autoCheck;
+  el('check').hidden = solved || hasSlots || question.flagGame || question.autoCheck || question.openDialogue;
   el('check').disabled = picks.includes(null);
 }
 
@@ -617,13 +625,15 @@ function endDrag(event) {
 const questionPicker = el('question-picker');
 
 function visiblePositions() {
-  return lessons[mode].items.flatMap((question, position) =>
-    mode !== vocabularyMode || question.topicId === activeVocabularyTopic ? [position] : []);
+  if (mode === vocabularyMode) {
+    return vocabularyDisplayOrder.filter(position => vocabularyExercises[position].topicId === activeVocabularyTopic);
+  }
+  return lessons[mode].items.map((_, position) => position);
 }
 
 function pickerLabel(question) {
   if (mode === vocabularyMode) return question.answer;
-  if (mode === 1) return question.context.split(' · 选一句')[0];
+  if (question.openDialogue) return question.scene;
   if (mode === 5) return question.guide ? question.guide.verb + question.guide.given + question.answer : question.answer;
   return question.label || question.answer;
 }
@@ -697,7 +707,7 @@ function start() {
   storyIndex = 0;
   solved = false;
   picks = Array(question.parts?.length || 1).fill(null);
-  options = question.flagGame ? ['左边','中间','右边'] : [...question.choices, ...(question.parts || [question.answer])];
+  options = question.flagGame ? ['左边','中间','右边'] : question.openDialogue ? [...question.choices] : [...question.choices, ...(question.parts || [question.answer])];
   for (let index = question.flagGame ? 0 : options.length - 1; index > 0; index--) {
     const other = Math.floor(Math.random() * (index + 1));
     [options[index], options[other]] = [options[other], options[index]];
@@ -717,6 +727,7 @@ function start() {
   el('exercise-panel').classList.toggle('pinyin-blend', Boolean(question.pinyinBlend));
   el('exercise-panel').classList.toggle('flag-game', Boolean(question.flagGame));
   el('mode-title').textContent = lessons[mode].title;
+  el('exercise-panel').classList.toggle('open-dialogue', Boolean(question.openDialogue));
   updateQuestionPicker();
   el('context').textContent = question.context;
   el('question').textContent = question.prompt;
@@ -858,7 +869,7 @@ function checkAnswer() {
   if (solved || picks.includes(null)) return;
   const question = item();
   const expected = question.parts || [question.answer];
-  if (!expected.every((part, index) => options[picks[index]] === part)) {
+  if (!question.openDialogue && !expected.every((part, index) => options[picks[index]] === part)) {
     report('再试一次，也可以点「提示」。', true);
     showPanda('retry');
     return;
@@ -881,7 +892,7 @@ function checkAnswer() {
     shape.setAttribute('aria-hidden', 'true');
     comparison.append(shape, ' → ', question.answer);
   }
-  el('answer').textContent = question.label || question.answer;
+  el('answer').textContent = question.openDialogue ? options[picks[0]] : question.label || question.answer;
   const explanation = el('explanation');
   explanation.textContent = question.detail;
   if (question.video) {
@@ -902,10 +913,11 @@ function checkAnswer() {
     playSuccess();
     answerSpeechTimer = window.setTimeout(() => speak(question.speech), 450);
   }
-  report(earned ? '答对了！获得 1 颗星。' : '答对了！这题的星星已经收下啦。');
+  report(question.openDialogue ? '你可以这样说，也可以听听其他说法。' : earned ? '答对了！获得 1 颗星。' : '答对了！这题的星星已经收下啦。');
   updateProgress();
   renderPicks();
-  el('next').focus();
+  if (question.openDialogue) speak(options[picks[0]]);
+  else el('next').focus();
   updatePoemBoard();
   if (question.flagGame || question.pinyinBlend || (question.autoCheck && !question.sentence)) speak(question.speech);
 }
@@ -987,7 +999,10 @@ el('listen').addEventListener('click', () => {
   const clue = question.prompt.replace('＿', '，这里缺一个字');
   speak(question.listen || clue);
 });
-el('read').addEventListener('click', () => speak(item().speech));
+el('read').addEventListener('click', () => {
+  const question = item();
+  speak(question.openDialogue ? question.listen + ' ' + options[picks[0]] : question.speech);
+});
 el('next').addEventListener('click', () => {
   const visible = visiblePositions();
   positions[mode] = visible[(visible.indexOf(positions[mode]) + 1) % visible.length];
