@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字生成器 · 汉字小园</title>
+<link rel="stylesheet" href="./chinese-lessons.css?v=character-maker">
+<style>
+  .maker { margin:18px 0 28px; }
+  .maker [hidden] { display:none; }
+  .maker .activity-switch { margin-bottom:12px; }
+  .maker-form { display:flex; align-items:end; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .maker-form label { display:grid; gap:4px; font-weight:700; }
+  .maker-form select,.maker-form input { width:min(100%,180px); min-height:44px; padding:8px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; }
+  .maker-equation { display:flex; align-items:center; gap:clamp(3px,2vw,14px); margin:12px 0; font-weight:750; }
+  .maker-slot,.maker-tile {
+    display:inline-grid; place-items:center; min-height:46px; min-width:48px;
+    border:1px solid #a6bb91; border-radius:11px; padding:5px 9px; color:var(--ink); font-size:1.25rem;
+  }
+  .maker-slot { min-width:60px; min-height:58px; border:2px dashed #a6bb91; background:#f5f8ee; }
+  .maker-slot:empty::before { content:"□"; }
+  .maker-slot small { font-size:1rem; }
+  .maker-slot[data-filled=true] { border-style:solid; }
+  .maker-slot[data-drop=true] { outline:3px solid #648e49; outline-offset:2px; }
+  .maker-slot[data-slot="0"],.maker-tile[data-slot="0"] { background:#e2edd3; }
+  .maker-slot[data-slot="1"],.maker-tile[data-slot="1"] { background:#e3edff; border-color:#aabddd; }
+  .maker-slot[data-slot="2"],.maker-tile[data-slot="2"] { background:#f5dfeb; border-color:#dcb4cb; }
+  .maker-output { border-style:solid; background:#fff1cb; }
+  .maker-output ruby { line-height:1.1; }
+  .maker-output rt { font-size:.65rem; }
+  .maker-bank { display:flex; flex-wrap:wrap; gap:6px; }
+  .maker-tile { font:inherit; font-size:1.16rem; touch-action:none; user-select:none; cursor:grab; }
+  .maker-tile[data-slot="2"] { font-size:1.35rem; }
+  .maker-ghost { position:fixed; z-index:20; pointer-events:none; transform:translate(-50%,-50%); box-shadow:0 8px 18px #24352e36; }
+  .maker-tone-row { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin:0 0 14px; }
+  .maker-tone-row .tone-slot { min-height:46px; }
+  .maker-banks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .maker-banks h2 { margin:0 0 4px; font-size:1rem; }
+  .maker details { margin-top:10px; }
+  @media(max-width:560px) { .maker-banks { grid-template-columns:1fr; } }
+  .maker-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:10px; }
+  .maker-card { padding:14px; border:1px solid var(--line); border-radius:14px; background:#f1f4e8; }
+  .maker-card header { min-height:0; }
+  .maker-card ruby { font-size:2.6rem; line-height:1.2; }
+  .maker-card rt { font-size:.86rem; }
+  .maker-card p { margin:8px 0 0; }
+  .maker-card .pill { min-width:45px; padding:8px; }
+</style>
+<script src="./chinese-character-maker.js?v=drag-dictionary-1" defer></script>
+</head>
+<body><div class="wrap">
+<header><a href="../" aria-label="练习首页" title="练习首页">🏠</a><a href="./chinese-growth.html" aria-label="汉字小园" title="汉字小园">🐼</a></header>
+<main>
+<section class="hero"><div><h1>汉字生成器</h1><p>拼一拼，找找能组成哪些字。</p></div></section>
+<section class="panel maker" aria-label="查找汉字">
+  <nav class="activity-switch" aria-label="生成方法">
+    <button class="pill" type="button" id="use-parts" aria-pressed="true" aria-label="拼部件" title="拼部件">🧩</button>
+    <button class="pill" type="button" id="use-pinyin" aria-pressed="false" aria-label="用拼音" title="用拼音">🔤</button>
+  </nav>
+  <div class="maker-equation" aria-label="拼字算式">
+    <button class="maker-slot" type="button" id="maker-slot-one" data-slot="0"></button>
+    <span aria-hidden="true">＋</span>
+    <button class="maker-slot" type="button" id="maker-slot-two" data-slot="1"></button>
+    <span aria-hidden="true">＝</span>
+    <output id="maker-output" class="maker-slot maker-output" aria-live="polite">□</output>
+  </div>
+  <div class="maker-tone-row" id="maker-tones" hidden>
+    <button class="maker-slot tone-slot" type="button" id="maker-tone-slot" data-slot="2"></button>
+    <div class="maker-bank" id="maker-tone-bank" aria-label="四声和轻声"></div>
+  </div>
+  <div class="maker-banks">
+    <div><h2 id="maker-bank-one-title"></h2><div class="maker-bank" id="maker-bank-one"></div></div>
+    <div><h2 id="maker-bank-two-title"></h2><div class="maker-bank" id="maker-bank-two"></div></div>
+  </div>
+  <details id="maker-search" hidden><summary aria-label="输入完整拼音" title="输入完整拼音">⌨️</summary>
+    <form class="maker-form" id="pinyin-form">
+      <label>🔤<input aria-label="写一个拼音音节" id="maker-pinyin" type="text" placeholder="如 qing、qīng、qing1" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+      <button class="pill primary" type="submit" aria-label="找汉字" title="找汉字">🔎</button>
+    </form>
+  </details>
+  <p id="maker-dictionary-warning" class="context" hidden>⚠️ 扩展字库暂时未能加载。</p>
+  <p id="maker-status" class="context" role="status"></p>
+  <div id="maker-results" class="maker-results" aria-label="查找结果"></div>
+</section>
+<details><summary aria-label="字库来源" title="字库来源">📚</summary>
+<p>读音资料来自 Unicode 17.0 Unihan（<a href="./hanzi-data-license.txt">Unicode 授权</a>）。部件资料来自数字发展部 <a href="https://data.gov.tw/dataset/5961">CNS11643 中文标准交换码全字库（2026 年下载）</a>，依 <a href="https://data.gov.tw/license">政府资料开放授权条款 1.0</a>使用，本站筛选其中可显示的两部件组合。</p>
+</details>
+</main></div></body>
+</html>
