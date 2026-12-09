@@ -32,6 +32,30 @@ const characterBank = [
   ['朋','péng','月','月','左右','我和朋友一起搭积木。'],
   ['中','zhōng','','','','我把小旗放在中间。'],
   ['中','zhòng','','','','我猜中了！'],
+  ['行','xíng','','','','过马路要走人行道。'],
+  ['行','háng','','','','我们排成一行。'],
+  ['长','cháng','','','','这根绳子很长。'],
+  ['长','zhǎng','','','','小树慢慢长高了。'],
+  ['乐','lè','','','','祝你生日快乐！'],
+  ['乐','yuè','','','','我们一起听音乐。'],
+  ['重','zhòng','','','','这个书包很重。'],
+  ['重','chóng','','','','我把积木重新搭起来。'],
+  ['好','hào','','','','画画是我的爱好。'],
+  ['觉','jué','','','','我觉得这本书很好看。'],
+  ['觉','jiào','','','','天黑了，我们去睡觉。'],
+  ['还','hái','','','','我还想听一个故事。'],
+  ['还','huán','','','','明天我去图书馆还书。'],
+  ['了','le','','','','我吃完饭了。'],
+  ['了','liǎo','','','','我了解小兔子的习惯。'],
+  ['单','dān','','','','我用单手拿起了水杯。'],
+  ['单','shàn','','','','班上来了一位姓单的新同学。'],
+  ['单','chán','','','','古代有一种称呼叫单于。'],
+  ['着','zhe','','','','我手里拿着一支画笔。'],
+  ['着','zháo','','','','小猫已经睡着了。'],
+  ['着','zhuó','','','','出门前要注意着装。'],
+  ['得','de','','','','妹妹跑得很快。'],
+  ['得','dé','','','','我们队得了第一名。'],
+  ['得','děi','','','','明天上学，我得早点睡。'],
   ['鹅','é','我','鸟','左右','白鹅在池塘里游来游去。'],
   ['马','mǎ','','','','小马跟着妈妈跑。'],
   ['麻','má','','','','芝麻小小的，闻起来很香。'],
@@ -63,6 +87,35 @@ function pinyinKey(input) {
 
 let officialReadings = {};
 let officialPairs = {};
+const readingsByWord = new Map();
+const cueByReading = new Map();
+
+function indexPronunciationCues() {
+  readingsByWord.clear();
+  cueByReading.clear();
+  const addReading = (word, reading) => {
+    if (!readingsByWord.has(word)) readingsByWord.set(word, new Set());
+    readingsByWord.get(word).add(reading);
+  };
+  for (const [reading, words] of Object.entries(officialReadings)) {
+    for (const word of words) addReading(word, reading);
+  }
+  for (const [word, reading] of characterBank) addReading(word, reading);
+  for (const [reading, words] of Object.entries(officialReadings)) {
+    // Prefer a basic-plane character with only this reading in the dictionary.
+    const cue = [...words].find(word => /^[\u4E00-\u9FFF]$/u.test(word) && readingsByWord.get(word).size === 1);
+    if (cue) cueByReading.set(reading, cue);
+  }
+}
+
+function pronunciationCue([word, reading, , , , sentence]) {
+  if (sentence) return {text:sentence, label:'听例句：' + sentence};
+  if (!reading) return {};
+  if (readingsByWord.get(word)?.size === 1) return {text:word + '。', label:'听汉字 ' + word + '，' + reading};
+  const cue = cueByReading.get(reading);
+  if (cue) return {text:cue + '。', label:'听同音字 ' + cue + '，' + reading, homophone:cue};
+  return {};
+}
 
 function mergeEntries(curated, supplemental) {
   const seen = new Set(curated.map(([word, reading]) => word + reading));
@@ -130,7 +183,8 @@ function renderCharacters(matches, emptyMessage) {
   more.setAttribute('aria-label', '显示更多汉字');
   function appendPage() {
     more.remove();
-    results.append(...matches.slice(offset, offset + 24).map(([word,pinyin,first,second,layout,sentence]) => {
+    results.append(...matches.slice(offset, offset + 24).map(entry => {
+    const [word,pinyin,first,second,layout,sentence] = entry;
     const card = document.createElement('article');
     card.className = 'maker-card';
     const top = document.createElement('header');
@@ -143,9 +197,14 @@ function renderCharacters(matches, emptyMessage) {
     read.className = 'pill';
     read.type = 'button';
     read.textContent = '🔊';
-    read.setAttribute('aria-label', sentence ? '听例句：' + sentence : '听汉字：' + word);
-    read.addEventListener('click', () => readSentence(sentence || word + '。'));
-    top.append(ruby,read);
+    const cue = pronunciationCue(entry);
+    top.append(ruby);
+    if (cue.text) {
+      read.setAttribute('aria-label', cue.label);
+      read.title = cue.label;
+      read.addEventListener('click', () => readSentence(cue.text));
+      top.append(read);
+    }
     if (first && second) {
       const components = document.createElement('p');
       components.className = 'context';
@@ -155,8 +214,8 @@ function renderCharacters(matches, emptyMessage) {
       card.append(top);
     }
     const example = document.createElement('p');
-    example.textContent = sentence;
-    if (sentence) card.append(example);
+    example.textContent = sentence || (cue.homophone ? '同音字：' + cue.homophone : '');
+    if (example.textContent) card.append(example);
     return card;
     }));
     offset += 24;
@@ -188,6 +247,7 @@ function indexReadings() {
     .map(reading => ({reading,...splitReading(reading)}));
 }
 indexReadings();
+indexPronunciationCues();
 const slots = [byId('maker-slot-one'),byId('maker-slot-two'),byId('maker-tone-slot')];
 const banks = [byId('maker-bank-one'),byId('maker-bank-two'),byId('maker-tone-bank')];
 const chosen = [null,null,null];
@@ -235,7 +295,8 @@ function updateEquation(playAnswer = false) {
     const [word,pinyin] = matches[0];
     output.replaceChildren(rubyText(word,pinyin));
     if (matches.length > 1) output.append('…');
-    if (playAnswer) readSentence(word === '中' ? (pinyin === 'zhòng' ? '猜中的中。' : '中间的中。') : word + '。');
+    const cue = pronunciationCue(matches[0]);
+    if (playAnswer && cue.text) readSentence(cue.text);
   }
   return matches;
 }
@@ -403,7 +464,7 @@ function refreshDictionary() {
   else if (chosen.some(Boolean)) updateEquation();
 }
 
-loadDictionary('hanzi-readings.json', data => { officialReadings = data; });
+loadDictionary('hanzi-readings.json', data => { officialReadings = data; indexPronunciationCues(); });
 loadDictionary('hanzi-component-pairs.json', data => { officialPairs = data; });
 
 changeMethod('parts');
