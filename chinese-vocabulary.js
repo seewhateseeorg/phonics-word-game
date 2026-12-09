@@ -59,7 +59,7 @@ function selectWord(word) {
 function renderWords() {
   const query = search.value.trim();
   const groups = topicControl.value === 'all' ? vocabularyTopics : vocabularyTopics.filter(topic => topic.id === topicControl.value);
-  const words = groups.flatMap(topic => topic.words).filter(word => word.includes(query));
+  const words = groups.flatMap(topic => typeof orderedVocabularyWords === 'function' ? orderedVocabularyWords(topic) : topic.words).filter(word => word.includes(query));
   wordList.replaceChildren(...words.map(word => {
     const control = document.createElement('button');
     control.type = 'button';
