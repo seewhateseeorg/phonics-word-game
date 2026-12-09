@@ -240,6 +240,9 @@ const vocabularyMode = 8;
 const poemBuildMode = 9;
 const wordDataReady = typeof vocabularyTopics !== 'undefined' && typeof vocabularySentences !== 'undefined';
 const wordTopics = wordDataReady ? vocabularyTopics : [];
+// Append new family questions after the existing exercises to keep saved stars on the same questions.
+const addedFamilyAnswers = new Set(typeof addedFamilyWords === 'undefined' ? [] : addedFamilyWords.map(([word]) => word));
+const isAddedFamilyQuestion = question => question.topicId === 'family' && addedFamilyAnswers.has(question.answer);
 const vocabularyExercises = wordTopics.flatMap(topic => {
   const examples = vocabularySentences[topic.id].split('|');
   return topic.words.map((word, index) => {
@@ -261,7 +264,7 @@ const vocabularyExercises = wordTopics.flatMap(topic => {
     }
     return task;
   });
-});
+}).sort((a, b) => Number(isAddedFamilyQuestion(a)) - Number(isAddedFamilyQuestion(b)));
 const poemLines = [
   [['鹅','é','','e'],['鹅','é','','e'],['鹅','é','','e']],
   [['曲','qū','q','ü'],['项','xiàng','x','iang'],['向','xiàng','x','iang'],['天','tiān','t','ian'],['歌','gē','g','e']],
