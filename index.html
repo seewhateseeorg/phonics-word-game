@@ -30,6 +30,8 @@
     .word { margin:30px 0 22px; font-size:clamp(2.4rem,10vw,4rem); font-weight:800; letter-spacing:.12em; color:var(--blue); }
     .word-line { display:flex; align-items:center; justify-content:center; gap:14px; margin:24px 0 14px; }
     .word-line .word { margin:0; }
+    .word.long-word { font-size:clamp(1.6rem,6vw,3rem); letter-spacing:.04em; overflow-wrap:anywhere; min-width:0; }
+    #schoolNote { margin:12px auto 0; padding:10px 14px; border-radius:14px; background:#f2f7ff; }
     .word-line button { width:52px; height:52px; min-width:52px; margin:0; padding:0; border-radius:50%; font-size:1.25rem; }
     .clue { min-height:32px; margin:-16px 0 18px; color:var(--muted); font-size:1.35rem; }
     .letter-color-0 { color:#f06475; font-family:"Trebuchet MS",sans-serif; }
@@ -131,8 +133,16 @@
     </nav>
     <div class="practice-content">
     <section id="puzzleScreen" class="puzzle-screen">
-      <h2 class="practice-screen-title">Put the sound chunks in place!</h2>
-      <p class="help">Listen to the word, then drag each sound chunk.</p>
+      <h2 class="practice-screen-title" id="puzzleTitle">Put the sound chunks in place!</h2>
+      <p class="help" id="puzzleHelp">Listen to the word, then drag each sound chunk.</p>
+      <div class="controls">
+        <label for="schoolYear">School level</label>
+        <select id="schoolYear"><option value="all">All words and themes</option></select>
+        <label for="schoolPattern" id="schoolPatternLabel" hidden>Spelling focus</label>
+        <select id="schoolPattern" hidden></select>
+      </div>
+      <p id="schoolNote" class="lesson-note" hidden></p>
+      <p class="lesson-note" id="schoolSource" hidden>Practice examples guided by the <a href="https://www.qcaa.qld.edu.au/downloads/aciqv9/english/curriculum/ac9_english_prep-yr6_as_sequence.pdf" target="_blank" rel="noopener">QCAA Prep–Year 6 English standards</a> and <a href="https://www.qcaa.qld.edu.au/downloads/aciqv9/english/curriculum/ac9_english_p-6_cd_sequence.pdf" target="_blank" rel="noopener">content descriptions</a>.</p>
       <div class="controls">
         <label for="wordChoice">Choose a word:</label>
         <select id="wordChoice" aria-label="Choose a word"></select>
@@ -272,7 +282,70 @@
           ['bus','🚌','公交车'], ['sun','☀️','太阳'], ['cup','🥤','杯子'], ['mud','🟤','泥'], ['mum','👩','妈妈'], ['run','🏃','跑'], ['bug','🐞','小虫']
         ]}
       ];
+      // Practice examples grouped by the Queensland Prep–Year 6 curriculum progression.
+      // A middle dot marks a useful spelling part for the older levels.
+      const schoolStages = [
+        { name: 'Prep', focus: 'Blend and segment simple consonant–vowel–consonant words.', groups: [
+          ['Short a', 'Listen for the short a in the middle.', 'cat|🐱|猫;map|🗺️|地图;pan|🍳|平底锅;hat|🧢|帽子;bag|🎒|包;rat|🐀|老鼠;jam|🍓|果酱;fan|🪭|风扇'],
+          ['Short e and i', 'Say the middle vowel and blend the three sounds.', 'bed|🛏️|床;hen|🐔|母鸡;pet|🐾|宠物;net|🥅|网;pig|🐷|猪;pin|📌|别针;lip|👄|嘴唇;fin|🐟|鱼鳍'],
+          ['Short o and u', 'Compare the middle sounds in dog and bus.', 'dog|🐶|狗;pot|🍲|锅;log|🪵|木头;mop|🧹|拖把;bus|🚌|公交车;sun|☀️|太阳;cup|🥤|杯子;mud|🟤|泥']
+        ]},
+        { name: 'Year 1', focus: 'Practise common blends, digraphs and long vowel spellings.', groups: [
+          ['Consonant blends', 'Keep both consonant sounds when blending, as in frog.', 'frog|🐸|青蛙;crab|🦀|螃蟹;flag|🚩|旗子;spin|🌀|旋转;nest|🪺|鸟巢;milk|🥛|牛奶;stop|🛑|停;drum|🥁|鼓'],
+          ['Digraphs', 'Two letters can spell one sound, as in sh or ch.', 'fish|🐟|鱼;ship|🚢|船;chin|🙂|下巴;shop|🛒|商店;thin|📏|薄的;duck|🦆|鸭子;ring|💍|戒指;dish|🍽️|餐盘'],
+          ['Long vowels', 'Look for silent e and vowel teams such as ai, ee and oa.', 'cake|🍰|蛋糕;kite|🪁|风筝;home|🏠|家;rain|🌧️|雨;feet|🦶|脚;boat|⛵|船;night|🌙|夜晚;moon|🌕|月亮']
+        ]},
+        { name: 'Year 2', focus: 'Read common two-syllable words and build simple word families.', groups: [
+          ['Compound words', 'Join two known words to make a compound word.', 'sun·set|🌅|日落;rain·coat|🧥|雨衣;foot·ball|⚽|足球;sea·shell|🐚|贝壳;play·ground|🛝|操场;bed·room|🛏️|卧室;cup·cake|🧁|纸杯蛋糕;door·bell|🔔|门铃'],
+          ['Adding endings', 'Find the base word and notice the ending.', 'jump·ing|⬆️|跳跃中;help·ed|🤝|帮助了;play·ful|🧸|爱玩的;kind·ness|💛|善良;teach·er|👩‍🏫|老师;rain·y|🌧️|下雨的;walk·ing|🚶|走路中;farm·er|👩‍🌾|农夫'],
+          ['Vowel choices', 'Listen and compare different spellings for vowel sounds.', 'book|📚|书;foot|🦶|脚;food|🍲|食物;boot|🥾|靴子;bread|🍞|面包;train|🚆|火车;play|🧸|玩;green|🟢|绿色']
+        ]},
+        { name: 'Year 3', focus: 'Use base words, prefixes and suffixes to spell longer words.', groups: [
+          ['Prefixes', 'A prefix adds meaning before a base word.', 'un·kind|🙁|不友善的;re·paint|🎨|重新油漆;dis·agree|🤷|不同意;pre·view|👀|预览;mis·place|🔍|放错地方;sub·zero|🥶|零度以下'],
+          ['Suffixes', 'A suffix changes the meaning or job of a base word.', 'hope·ful|🌟|充满希望的;care·less|⚠️|粗心的;dark·ness|🌑|黑暗;quick·ly|⚡|快速地;read·er|📖|读者;enjoy·ment|😊|乐趣'],
+          ['Spelling changes', 'Notice doubled letters or a change to the base when adding an ending.', 'run·ning|🏃|跑步中;hop·ping|🐇|蹦跳中;happi·ness|😊|幸福;cry·ing|😢|哭泣中;mak·ing|🛠️|制作中;stopp·ed|🛑|停下了']
+        ]},
+        { name: 'Year 4', focus: 'Explore less common letter patterns, word families and plurals.', groups: [
+          ['Less common patterns', 'Compare spellings such as eigh, ough and igh. Listen to each word.', 'eight|8️⃣|八;weight|⚖️|重量;bright|💡|明亮的;thought|💭|想法;rough|🪨|粗糙的;through|➡️|穿过'],
+          ['Plural forms', 'Notice how plurals can change the ending of a word.', 'leav·es|🍃|叶子（复数）;kniv·es|🔪|刀（复数）;child·ren|🧒|孩子们;box·es|📦|盒子（复数）;dish·es|🍽️|盘子（复数）;cit·ies|🏙️|城市（复数）'],
+          ['Word families', 'Related words often keep a shared spelling and meaning.', 'act·ion|🎬|行动;act·or|🎭|演员;help·ful|🤝|有帮助的;use·ful|🛠️|有用的;music·ian|🎵|音乐家;care·ful|🔎|小心的']
+        ]},
+        { name: 'Year 5', focus: 'Use word families, spelling generalisations and common Greek and Latin roots.', groups: [
+          ['Prefixes and bases', 'Break words into a prefix and a meaningful base.', 'inter·act|🤝|互动;re·construct|🏗️|重建;trans·port|🚚|运输;anti·social|👥|不合群的;pre·dict|🔮|预测;sub·marine|🛳️|潜水艇'],
+          ['Greek roots', 'The roots graph, scope and bio carry meaning across words.', 'bio·graphy|📖|传记;photo·graph|📷|照片;tele·scope|🔭|望远镜;micro·scope|🔬|显微镜;geo·graphy|🌍|地理;bio·logy|🧬|生物学'],
+          ['Suffix patterns', 'Look at how common suffixes change the base word.', 'creat·ion|🎨|创造;educat·ion|🏫|教育;curios·ity|🤔|好奇心;kind·ness|💛|善良;improve·ment|📈|改进;respons·ible|✅|负责的']
+        ]},
+        { name: 'Year 6', focus: 'Apply roots, affixes and spelling patterns to unfamiliar technical words.', groups: [
+          ['Technical roots', 'Use Greek and Latin roots to connect spelling with meaning.', 'hydro·logy|💧|水文学;geo·thermal|🌋|地热的;photo·synthesis|🌱|光合作用;eco·system|🌳|生态系统;astro·nomy|🔭|天文学;bio·diversity|🦋|生物多样性'],
+          ['Word construction', 'Combine familiar bases and affixes to build longer words.', 'inter·depend·ence|🤝|相互依赖;un·predict·able|🎲|不可预测的;re·organise|🗂️|重新整理;mis·interpret|💬|误解;trans·form·ation|🦋|转变;con·struct·ion|🏗️|建造'],
+          ['Spelling families', 'Compare related words and the changes made when suffixes are added.', 'sign|✍️|签名;de·sign|📐|设计;sign·al|🚦|信号;mus·ic·al|🎼|音乐的;electric·ity|⚡|电力;scient·ist|🔬|科学家']
+        ]}
+      ];
+      const schoolEntries = new Map();
+      for (const stage of schoolStages) {
+        stage.groups = stage.groups.map(([title, note, entries]) => ({
+          title, note, words: entries.split(';').map(entry => {
+            const [marked, picture, meaning] = entry.split('|');
+            const word = marked.replace(/·/g, '');
+            if (marked.includes('·') && !schoolEntries.has(word)) {
+              schoolEntries.set(word, marked.split('·'));
+            }
+            return { word, picture, meaning };
+          })
+        }));
+      }
       const allWords = wordSets.flatMap(set => set.words.map(([word, picture, meaning]) => ({ word, picture, meaning, vowel: set.vowel, group: set.group || set.vowel })));
+      const existingWords = new Set(allWords.map(item => item.word));
+      for (const stage of schoolStages) {
+        for (const group of stage.groups) {
+          for (const item of group.words) {
+            if (!existingWords.has(item.word)) {
+              allWords.push({ ...item, group: `${stage.name} practice`, vowel: stage.name });
+              existingWords.add(item.word);
+            }
+          }
+        }
+      }
       const soundLessons = [
         {
           id: 'two-letter-vc', title: 'Two-letter words: short vowels',
@@ -367,6 +440,11 @@
       const wordEl = document.querySelector('#word');
       const clueEl = document.querySelector('#clue');
       const wordChoice = document.querySelector('#wordChoice');
+      const schoolYear = document.querySelector('#schoolYear');
+      const schoolPattern = document.querySelector('#schoolPattern');
+      const schoolPatternLabel = document.querySelector('#schoolPatternLabel');
+      const schoolNote = document.querySelector('#schoolNote');
+      const originalWords = new Set(wordSets.flatMap(set => set.words.map(([word]) => word)));
       const randomWord = document.querySelector('#randomWord');
       const puzzleScreen = document.querySelector('#puzzleScreen');
       const memoryScreen = document.querySelector('#memoryScreen');
@@ -600,7 +678,14 @@
         holly: ['h','o','ll','y'], chimney: ['ch','i','m','n','ey']
       };
       const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', ss:'s', ff:'f', tt:'t', mm:'m', nn:'n', gg:'g', zz:'z', cc:'k', kn:'n', ph:'f', au:'or', ou:'ow', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
+      function useSchoolParts(word) {
+        return (schoolYear.value !== 'all' && Number(schoolYear.value) >= 2)
+          || (!originalWords.has(word) && schoolEntries.has(word));
+      }
       function soundChunksForWord(word) {
+        if (useSchoolParts(word) && schoolEntries.has(word)) {
+          return schoolEntries.get(word).map((chunk, targetIndex) => ({ chunk, targetIndex }));
+        }
         if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
         const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
         const chunks = [];
@@ -623,6 +708,7 @@
         return chunks;
       }
       function soundPathFor(piece) {
+        if (useSchoolParts(answer)) return null;
         const explicitSound = wordSoundOverrides[answer]?.[piece.targetIndex];
         if (explicitSound === null) return null;
         if (explicitSound) return explicitSound === 'u_short' ? phonemeAudio.u_short : phonicademyAudio(explicitSound);
@@ -640,7 +726,8 @@
         tile.draggable = false;
         tile.tabIndex = 0;
         tile.setAttribute('role', 'button');
-        tile.setAttribute('aria-label', heardBeforeDrag ? `Sound chunk ${piece.chunk}, draggable` : `Sound chunk ${piece.chunk}. Listen first.`);
+        const partLabel = useSchoolParts(answer) ? 'Spelling part' : 'Sound chunk';
+        tile.setAttribute('aria-label', heardBeforeDrag ? `${partLabel} ${piece.chunk}, draggable` : `${partLabel} ${piece.chunk}. Listen first.`);
         tile.dataset.id = piece.id;
         tile.addEventListener('pointerdown', event => {
           if (!heardBeforeDrag || !event.isPrimary || activeDrag) return;
@@ -649,7 +736,16 @@
           preview.className = `tile drag-preview letter-color-${piece.targetIndex % 5}`;
           preview.textContent = piece.chunk;
           document.body.append(preview);
-          const phonemeAudio = startPhonemeLoop(piece.soundPath);
+          let phonemeAudio;
+          if (useSchoolParts(answer)) {
+            window.speechSynthesis?.cancel();
+            let settle;
+            const done = new Promise(resolve => { settle = resolve; });
+            speak(answer, 'en-AU').then(settle);
+            phonemeAudio = { done, stop: () => { window.speechSynthesis?.cancel(); settle(); } };
+          } else {
+            phonemeAudio = startPhonemeLoop(piece.soundPath);
+          }
           activeDrag = { id: piece.id, pointerId: event.pointerId, preview, phonemeAudio };
           moveDragPreview(event);
           tile.setPointerCapture(event.pointerId);
@@ -747,16 +843,23 @@
           part.textContent = letter;
           return part;
         }));
+        wordEl.classList.toggle('long-word', answer.length > 9);
+        const parts = useSchoolParts(answer);
+        document.querySelector('#puzzleTitle').textContent = parts ? 'Build the word from spelling parts!' : 'Put the sound chunks in place!';
+        document.querySelector('#puzzleHelp').textContent = parts ? 'Listen to the word, then drag its parts into place.' : 'Listen to the word, then drag each sound chunk.';
         wordEl.setAttribute('aria-label', `Target word: ${answer}`);
         const item = allWords.find(entry => entry.word === answer);
         clueEl.textContent = '';
-        scienceFactEl.textContent = soundFactFor(answer);
+        scienceFactEl.textContent = useSchoolParts(answer)
+          ? 'Build the word from its spelling parts. Hold a part to hear the whole word.'
+          : soundFactFor(answer);
         pieces = shuffledLetters().map((part, index) => ({ ...part, id: `piece-${index}`, slot: null, soundPath: soundPathFor(part) }));
         pieces.forEach(piece => preloadPhoneme(piece.soundPath));
         render();
       }
       function chooseNextWord() {
-        const choices = allWords.filter(item => item.word !== answer);
+        const choices = practiceWords().filter(item => item.word !== answer);
+        if (!choices.length) return;
         const next = choices[Math.floor(Math.random() * choices.length)].word;
         setWord(next);
         hearAndUnlock();
@@ -766,19 +869,79 @@
         wordChoice.value = nextWord;
         start();
       }
-      let previousVowel = '';
-      for (const item of allWords) {
-        if (item.group !== previousVowel) {
-          const group = document.createElement('optgroup');
-          group.label = item.group;
-          wordChoice.append(group);
-          previousVowel = item.group;
-        }
-        const option = document.createElement('option');
-        option.value = item.word;
-        option.textContent = `${item.picture} ${item.word}`;
-        wordChoice.lastElementChild.append(option);
+      function selectedStage() {
+        return schoolYear.value === 'all' ? null : schoolStages[Number(schoolYear.value)];
       }
+      function practiceWords() {
+        const stage = selectedStage();
+        if (!stage) return allWords;
+        const groups = schoolPattern.value === 'all' ? stage.groups : [stage.groups[Number(schoolPattern.value)]];
+        const seen = new Set();
+        return groups.flatMap(group => group.words).filter(item => {
+          if (seen.has(item.word)) return false;
+          seen.add(item.word);
+          return true;
+        });
+      }
+      function fillWordChoices() {
+        wordChoice.replaceChildren();
+        const stage = selectedStage();
+        const groups = stage
+          ? stage.groups.filter((_, index) => schoolPattern.value === 'all' || index === Number(schoolPattern.value))
+          : [...new Set(allWords.map(item => item.group))].map(title => ({
+              title, words: allWords.filter(item => item.group === title)
+            }));
+        const seen = new Set();
+        for (const group of groups) {
+          const optgroup = document.createElement('optgroup');
+          optgroup.label = group.title;
+          for (const item of group.words) {
+            if (seen.has(item.word)) continue;
+            seen.add(item.word);
+            const option = document.createElement('option');
+            option.value = item.word;
+            option.textContent = `${item.picture} ${item.word}`;
+            optgroup.append(option);
+          }
+          if (optgroup.children.length) wordChoice.append(optgroup);
+        }
+        const focus = stage && schoolPattern.value !== 'all' ? stage.groups[Number(schoolPattern.value)] : null;
+        schoolNote.hidden = !stage;
+        document.querySelector('#schoolSource').hidden = !stage;
+        schoolNote.textContent = stage ? [stage.focus, focus?.note].filter(Boolean).join(' ') : '';
+      }
+      function changeSchoolPractice() {
+        fillWordChoices();
+        const words = practiceWords();
+        setWord(words.some(item => item.word === answer) ? answer : words[0].word);
+        hearAndUnlock();
+      }
+      schoolStages.forEach((stage, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = stage.name;
+        schoolYear.append(option);
+      });
+      schoolYear.addEventListener('change', () => {
+        const stage = selectedStage();
+        schoolPattern.replaceChildren();
+        schoolPattern.hidden = schoolPatternLabel.hidden = !stage;
+        if (stage) {
+          const all = document.createElement('option');
+          all.value = 'all';
+          all.textContent = 'All spelling focuses';
+          schoolPattern.append(all);
+          stage.groups.forEach((group, index) => {
+            const option = document.createElement('option');
+            option.value = String(index);
+            option.textContent = group.title;
+            schoolPattern.append(option);
+          });
+        }
+        changeSchoolPractice();
+      });
+      schoolPattern.addEventListener('change', changeSchoolPractice);
+      fillWordChoices();
       wordChoice.addEventListener('change', () => { setWord(wordChoice.value); hearAndUnlock(); });
       randomWord.addEventListener('click', chooseNextWord);
       restart.addEventListener('click', chooseNextWord);
