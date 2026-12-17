@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixed Phrases 3.1.0</title>
+<style>
+:root{color-scheme:light;--ink:#24324a;--muted:#718096;--blue:#4778f5;--green:#16845b}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(145deg,#fff8eb,#eef8ff);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}main{width:min(760px,100%);padding:clamp(20px,5vw,42px);border-radius:28px;background:#fff;box-shadow:0 20px 60px #3045681a;text-align:center}.brand{margin:0 0 16px;color:#536985;font-size:.9rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.brand span{margin-left:6px;padding:4px 8px;border-radius:999px;background:#fff0cb;color:#92600c;letter-spacing:.04em}.game-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 20px}.game-nav a{padding:8px 12px;border:1px solid #dfe7f5;border-radius:999px;color:#315dcc;text-decoration:none;font-size:.82rem;font-weight:700}.game-nav a[aria-current=page]{background:#4778f5;color:#fff;border-color:#4778f5}.game-badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}.game-badges span{padding:8px 13px;border-radius:999px;background:#fff6dc;color:#8a6113;font-weight:800}h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2rem)}.help{margin:0;color:var(--muted)}.controls{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.controls label{font-weight:650}.controls select{min-height:44px;max-width:100%;padding:9px 14px;border:1px solid #d7deeb;border-radius:14px;background:#fff;color:var(--ink);font:inherit}.phrase-card{width:min(100%,550px);margin:18px auto;padding:clamp(22px,6vw,42px);border:1px solid #f1e7cf;border-radius:26px;background:linear-gradient(145deg,#fff9e9,#f7fbff)}.picture{display:grid;place-items:center;width:clamp(112px,30vw,160px);aspect-ratio:1;margin:0 auto 16px;border-radius:36px;background:#fff;box-shadow:0 8px 24px #30456816;font-size:clamp(4rem,16vw,6.5rem);animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(2deg)}}.category{color:#6f819b;font-size:.88rem;font-weight:750}.phrase{margin:8px 0 12px;color:#315dcc;font-size:clamp(1.8rem,7vw,2.7rem);font-weight:850;line-height:1.15}.progress{color:var(--muted);font-size:.9rem;font-weight:700}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px auto}.button{min-height:46px;margin:0;padding:11px 17px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:750;cursor:pointer}.button.secondary{background:#e9efff;color:#315dcc}.button:disabled{opacity:.55;cursor:default}.button:focus-visible,.game-nav a:focus-visible,.controls select:focus-visible{outline:3px solid #f5b942;outline-offset:3px}.status{min-height:28px;color:var(--green);font-weight:750}.footer{margin:18px 0 0;color:var(--muted);font-size:.78rem}.confetti-layer{position:fixed;z-index:900;inset:0;overflow:hidden;pointer-events:none}.confetti-piece{position:absolute;top:-12vh;font-size:clamp(1.1rem,4vw,2rem);animation:fall 1.8s ease-in forwards}@keyframes fall{to{transform:translateY(120vh) rotate(540deg);opacity:.2}}@media(prefers-reduced-motion:reduce){.confetti-piece,.picture{animation-duration:2s}}
+</style>
+<link rel="stylesheet" href="./english-scenes.css">
+<style>
+.story-modes,.story-actions,.word-choices{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.story-modes{margin:18px 0 24px}
+.story-modes [aria-pressed=true],.word-choices [aria-pressed=true]{background:#4778f5;color:#fff}
+.story-picture{display:flex;align-items:center;justify-content:center;gap:8px;min-height:145px;border-radius:22px;background:linear-gradient(#e2f4ff 55%,#ddf2d0 55%);font-size:clamp(2.3rem,10vw,4.5rem);margin:12px 0}
+.story-picture span{display:inline-block;animation:bob 2.2s ease-in-out infinite}
+.story-picture span:nth-child(2n){animation-delay:.3s}
+.story-picture svg{display:block;width:100%;height:auto;max-height:240px}
+.story-card .story-picture svg{max-height:120px}
+.story-box{padding:16px;border:1px solid #dce5f4;border-radius:20px;background:#f7faff;margin:12px 0;text-align:left}
+.story-box h3{margin:0 0 8px}.story-box p{line-height:1.5}
+.story-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.story-card{padding:10px;border:1px solid #dce5f4;border-radius:16px;background:#f7faff;cursor:grab}
+.story-card .story-picture{min-height:80px;font-size:2rem;gap:3px;margin:0 0 8px}
+.word-choices .button,.story-actions .button{margin:3px}
+.word-choices{margin:8px 0 16px}.sentence-display{font-size:clamp(1.3rem,5vw,2rem);font-weight:800;color:#315dcc;text-align:center}
+.story-box button:focus-visible,.story-modes button:focus-visible{outline:3px solid #f5b942;outline-offset:3px}
+.story-box audio{width:100%;margin-top:10px}
+#storyPractice[hidden],#phrasePractice[hidden],#storyPractice [hidden]{display:none!important}
+</style>
+<script src="./english-scenes.js" defer></script>
+</head>
+<body class="english-scenes">
+<div class="practice-wrap">
+  <header class="practice-header">
+    <a href="/">← Practice home</a>
+    <div class="game-badges"><span id="starCount">⭐ 0 stars</span><span id="streakCount">🔥 0 phrases in a row</span></div>
+  </header>
+  <main class="practice-main">
+    <section class="practice-hero" data-english-scenes aria-labelledby="english-scene-title">
+      <div><h1 id="english-scene-title">Fixed Phrases</h1><p>Get to know words that often go together.</p></div>
+      <div class="hero-tiles" aria-hidden="true"><span>brush</span><span>teeth</span><span>pack</span><span>bag</span></div>
+      <nav class="hero-controls" aria-label="Previous and next practice">
+        <a href="./kiddo-daily-talk-2.0.0.html#snack-time" data-direction="previous" aria-label="Previous practice: Kiddo Daily Talk">‹</a>
+        <a href="./index.html" data-direction="next" aria-label="Next practice: Sound and Spell">›</a>
+      </nav>
+    </section>
+    <nav class="scene-nav" aria-label="English practice">
+      <a href="./index.html"><span class="scene-icon" aria-hidden="true">🔤</span><strong>Sound and Spell 1.1.0</strong><small>Listen and build words from sound chunks.</small></a>
+      <a href="./kiddo-daily-talk-2.0.0.html#snack-time"><span class="scene-icon" aria-hidden="true">💬</span><strong>Kiddo Daily Talk 2.0.2</strong><small>Practise everyday conversations at kindy.</small></a>
+      <a href="./fixed-collocations-3.1.0.html" aria-current="page"><span class="scene-icon" aria-hidden="true">🧩</span><strong>Fixed Phrases 3.1.0</strong><small>Learn useful everyday word combinations.</small></a>
+    </nav>
+    <div class="practice-content">
+<nav class="story-modes" aria-label="Practice activities">
+  <button class="button" data-mode="phrases" aria-pressed="true">🧩 Phrases</button>
+  <button class="button secondary" data-mode="picture" aria-pressed="false">🖼️ Picture Talk</button>
+  <button class="button secondary" data-mode="order" aria-pressed="false">🃏 Story Order</button>
+  <button class="button secondary" data-mode="tell" aria-pressed="false">🎤 Tell the Story</button>
+  <button class="button secondary" data-mode="next" aria-pressed="false">🎭 What Happens Next?</button>
+  <button class="button secondary" data-mode="sentence" aria-pressed="false">🧱 Make a Sentence</button>
+</nav>
+<section id="phrasePractice">
+<h2 class="practice-screen-title">Say it together!</h2><p class="help">Learn useful words that often go together.</p>
+<div class="controls"><label for="category">Choose a scene:</label><select id="category" aria-label="Choose a phrase category"></select></div>
+<article class="phrase-card"><div class="picture" id="picture" aria-hidden="true">🪥</div><div class="category" id="categoryLabel"></div><div class="phrase" id="phrase"></div><div class="progress" id="progress"></div>
+<div class="actions"><button class="button secondary" id="listen" type="button">🔊 Listen and understand</button></div>
+<p class="status" id="status" aria-live="polite"></p>
+<div class="actions"><button class="button" id="learned" type="button">✨ I learned this phrase!</button><button class="button secondary" id="next" type="button">Next phrase ➜</button></div></article>
+<p class="footer">Tap to hear the phrase in English, then hear its meaning in Mandarin.</p>
+</section>
+<section id="storyPractice" hidden>
+  <h2 id="storyTitle">Picture Talk</h2>
+  <p class="help" id="storyHelp"></p>
+  <div class="controls"><label for="storyChoice">Choose a story</label><select id="storyChoice"></select></div>
+  <div id="storyContent"></div>
+  <p class="status" id="storyStatus" aria-live="polite"></p>
+  <div class="actions"><button class="button" id="storyReward" type="button">✨ I told the story!</button><button class="button secondary" id="storyNext" type="button">Next story ➜</button></div>
+</section>
+    </div>
+  </main>
+  <footer class="practice-footer">
+    <nav class="language-links" aria-label="Practice home"><a href="/" lang="zh-Hans">← 返回练习首页</a></nav>
+    <p class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></p>
+  </footer>
+</div>
+<script>
+(()=>{
+const phrases=[
+{cat:'Morning routine',icon:'🪥',text:'brush my teeth',meaning:'刷牙'},
+{cat:'Morning routine',icon:'🧼',text:'wash my hands',meaning:'洗手'},
+{cat:'Morning routine',icon:'👕',text:'get dressed',meaning:'穿好衣服'},
+{cat:'Morning routine',icon:'👟',text:'put on my shoes',meaning:'穿上鞋子'},
+{cat:'Morning routine',icon:'🎒',text:'pack my bag',meaning:'收拾书包'},
+{cat:'Morning routine',icon:'🛏️',text:'make the bed',meaning:'整理床铺'},
+{cat:'Morning routine',icon:'🥣',text:'eat breakfast',meaning:'吃早餐'},
+{cat:'Morning routine',icon:'💧',text:'drink some water',meaning:'喝一些水'},
+{cat:'Morning routine',icon:'🛁',text:'take a bath',meaning:'洗澡'},
+{cat:'Morning routine',icon:'🌙',text:'go to sleep',meaning:'去睡觉'},
+{cat:'At kindy',icon:'👋',text:'say hello',meaning:'打招呼'},
+{cat:'At kindy',icon:'🤝',text:'take turns',meaning:'轮流来'},
+{cat:'At kindy',icon:'🧸',text:'share the toys',meaning:'一起分享玩具'},
+{cat:'At kindy',icon:'🧱',text:'build a tower',meaning:'搭一座积木塔'},
+{cat:'At kindy',icon:'🎨',text:'draw a picture',meaning:'画一幅画'},
+{cat:'At kindy',icon:'📚',text:'read a book',meaning:'读一本书'},
+{cat:'At kindy',icon:'🧒👧',text:'play together',meaning:'一起玩'},
+{cat:'At kindy',icon:'🧹',text:'tidy up',meaning:'收拾整齐'},
+{cat:'At kindy',icon:'📦',text:'put the toys away',meaning:'把玩具收起来'},
+{cat:'At kindy',icon:'👂',text:'listen carefully',meaning:'认真听'},
+{cat:'Play and outside',icon:'🍎',text:'have a snack',meaning:'吃点心'},
+{cat:'Play and outside',icon:'🚪',text:'open the door',meaning:'打开门'},
+{cat:'Play and outside',icon:'🚪',text:'close the door',meaning:'关上门'},
+{cat:'Play and outside',icon:'⚽',text:'kick a ball',meaning:'踢球'},
+{cat:'Play and outside',icon:'🚲',text:'ride a bike',meaning:'骑自行车'},
+{cat:'Play and outside',icon:'🐶',text:'feed the dog',meaning:'喂狗'},
+{cat:'Play and outside',icon:'🪴',text:'water the plants',meaning:'给植物浇水'},
+{cat:'Play and outside',icon:'🍂',text:'pick up leaves',meaning:'捡起树叶'},
+{cat:'Play and outside',icon:'🤗',text:'give me a hug',meaning:'抱抱我'},
+{cat:'Play and outside',icon:'🫱',text:'hold my hand',meaning:'牵着我的手'},
+{cat:'At home',icon:'📺',text:'turn on the TV',meaning:'打开电视机'},
+{cat:'At home',icon:'📺',text:'turn off the TV',meaning:'关掉电视机'},
+{cat:'At home',icon:'🪑',text:'sit down',meaning:'坐下'},
+{cat:'At home',icon:'🧍',text:'stand up',meaning:'站起来'},
+{cat:'At home',icon:'🧺',text:'do the laundry',meaning:'洗衣服'},
+{cat:'At home',icon:'🫧',text:'wash the clothes',meaning:'洗衣服'},
+{cat:'At home',icon:'👕',text:'fold the clothes',meaning:'叠衣服'},
+{cat:'At home',icon:'🧺',text:'put the clothes away',meaning:'把衣服收好'},
+{cat:'At home',icon:'🪟',text:'open the window',meaning:'打开窗户'},
+{cat:'At home',icon:'🪟',text:'close the window',meaning:'关上窗户'},
+{cat:'At home',icon:'🪟',text:'open the curtains',meaning:'拉开窗帘'},
+{cat:'At home',icon:'🪟',text:'close the curtains',meaning:'拉上窗帘'},
+{cat:'At home',icon:'💡',text:'turn on the light',meaning:'打开灯'},
+{cat:'At home',icon:'🌙',text:'turn off the light',meaning:'关灯'},
+{cat:'At home',icon:'🧽',text:'clean the table',meaning:'擦桌子'},
+{cat:'At home',icon:'🍽️',text:'set the table',meaning:'摆好餐具'},
+{cat:'At home',icon:'🧹',text:'vacuum the floor',meaning:'用吸尘器清洁地板'},
+{cat:'At home',icon:'🪴',text:'water the garden',meaning:'给花园浇水'},
+{cat:'At home',icon:'🐱',text:'feed the cat',meaning:'喂猫'},
+{cat:'At home',icon:'🥘',text:'cook dinner',meaning:'做晚餐'}
+];
+const $=id=>document.getElementById(id),category=$('category');let active=[],index=0,done=false,stars=0,streak=0;try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
+function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'phrase':'phrases'} in a row`}
+function celebrate(){const layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');const bits=['⭐','✨','🎉','💛','🌈'];for(let i=0;i<28;i++){const bit=document.createElement('span');bit.className='confetti-piece';bit.textContent=bits[Math.floor(Math.random()*bits.length)];bit.style.left=`${Math.random()*100}%`;bit.style.animationDelay=`${Math.random()*.35}s`;layer.append(bit)}document.body.append(layer);setTimeout(()=>layer.remove(),2300)}
+function awardStar(){stars++;streak++;try{localStorage.setItem('soundSpellSingV2Stars',String(stars))}catch(_){}updateScore();celebrate()}
+function speak(text,language){if(!('speechSynthesis'in window))return Promise.resolve();return new Promise(resolve=>{const u=new SpeechSynthesisUtterance(text);u.lang=language;u.rate=language.startsWith('zh') ? 0.88 : 0.82;u.volume=.78;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-au')):null)||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-gb')):null)||voices.find(v=>v.lang.toLowerCase().startsWith(language.split('-')[0]));if(voice)u.voice=voice;let ended=false;const finish=()=>{if(!ended){ended=true;clearTimeout(timer);resolve()}};const timer=setTimeout(finish,9000);u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)})}
+async function listenPhrase(){window.speechSynthesis?.cancel();await speak(active[index].text,'en-AU');await speak(active[index].meaning,'zh-CN')}
+function render(){const p=active[index];done=false;$('picture').textContent=p.icon;$('categoryLabel').textContent=p.cat;$('phrase').textContent=p.text;$('progress').textContent=`Phrase ${index+1} of ${active.length}`;$('status').textContent='';$('learned').disabled=false;$('learned').hidden=false;$('next').textContent='Next phrase ➜';$('listen').onclick=listenPhrase;$('learned').onclick=()=>{if(done)return;done=true;awardStar();$('status').textContent='Great remembering! +1 star!';$('learned').disabled=true};$('next').onclick=()=>{index=(index+1)%active.length;render()}}
+function setCategory(){const value=category.value;active=value==='All phrases'?phrases:phrases.filter(p=>p.cat===value);index=0;render()}
+['All phrases',...new Set(phrases.map(p=>p.cat))].forEach(label=>{const o=document.createElement('option');o.value=label;o.textContent=label;category.append(o)});category.onchange=setCategory;updateScore();setCategory();
+window.fixedPractice={phrases,speak,awardStar};
+})();
+</script>
+<script>
+(()=>{
+const {phrases,speak,awardStar}=window.fixedPractice;
+const $=id=>document.getElementById(id);
+const phraseByText=new Map(phrases.map(p=>[p.text,p]));
+// Each picture uses an original scene and a phrase from the practice bank.
+const stories=[
+  {title:'Getting ready for kindy',who:'A child',place:'At home',feeling:'Ready and excited',panels:[
+    ['🪥 🧒','brush my teeth','I brush my teeth.','我刷牙。'],
+    ['👕 👟','get dressed','I get dressed and put on my shoes.','我穿好衣服和鞋子。'],
+    ['🎒 📚','pack my bag','I pack my bag for kindy.','我收拾书包去幼儿园。']
+  ],next:[['eat breakfast','I eat breakfast before I leave.','我出门前吃早餐。'],['drink some water','I drink some water before I leave.','我出门前喝点水。']]},
+  {title:'A morning at kindy',who:'Children and a teacher',place:'At kindy',feeling:'Happy and curious',panels:[
+    ['👋 🧒','say hello','The child says hello to the teacher.','孩子向老师打招呼。'],
+    ['📖 🧒','read a book','The children read a book together.','孩子们一起读书。'],
+    ['🧸 📦','put the toys away','They put the toys away.','他们把玩具收起来。']
+  ],next:[['draw a picture','They draw a picture together.','他们一起画画。'],['have a snack','They have a snack together.','他们一起吃点心。']]},
+  {title:'In the garden',who:'A child and a dog',place:'In the garden',feeling:'Calm and happy',panels:[
+    ['🪴 💧','water the plants','The child waters the plants.','孩子给植物浇水。'],
+    ['🍂 🧒','pick up leaves','The child picks up leaves.','孩子捡起树叶。'],
+    ['🐶 🥣','feed the dog','The child feeds the dog.','孩子喂狗。']
+  ],next:[['hold my hand','The child holds a grown-up’s hand.','孩子牵着大人的手。'],['go to sleep','The tired dog goes to sleep.','累了的小狗去睡觉。']]},
+  {title:'TV time',who:'A child and family',place:'In the living room',feeling:'Relaxed and cosy',panels:[
+    ['📺 💡','turn on the TV','The family turns on the TV.','家人打开电视机。'],
+    ['🛋️ 🧒','sit down','They sit down together.','他们一起坐下来。'],
+    ['📺 🌙','turn off the TV','They turn off the TV.','他们关掉电视机。']
+  ],next:[['read a book','They read a book together.','他们一起读一本书。'],['go to sleep','The child goes to sleep.','孩子去睡觉。']]},
+  {title:'Laundry day',who:'A child and a grown-up',place:'At home',feeling:'Helpful and busy',panels:[
+    ['🧺 🫧','wash the clothes','They wash the clothes.','他们洗衣服。'],
+    ['👕 👐','fold the clothes','They fold the clothes.','他们叠衣服。'],
+    ['🗄️ 👕','put the clothes away','They put the clothes away.','他们把衣服收好。']
+  ],next:[['clean the table','They clean the table.','他们擦桌子。'],['set the table','They set the table.','他们摆好餐具。']]},
+  {title:'Play with a friend',who:'Two friends',place:'Outside',feeling:'Excited and cheerful',panels:[
+    ['🚪 👋','open the door','The friends open the door.','朋友们打开门。'],
+    ['⚽ 🦶','kick a ball','They kick a ball together.','他们一起踢球。'],
+    ['🤝 ⚽','take turns','They take turns kicking the ball.','他们轮流踢球。']
+  ],next:[['ride a bike','They ride a bike with a grown-up.','他们和大人一起骑车。'],['drink some water','They drink some water.','他们喝点水。']]}
+];
+const modes={
+  picture:['Picture Talk','Look at one picture. Talk about who, where, what and feelings.'],
+  order:['Story Order','Put the pictures in story order. Drag them or use the arrow buttons.'],
+  tell:['Tell the Story','Look at the pictures and tell the story in your own words. Use the phrases if you need a hint.'],
+  next:['What Happens Next?','Choose a possible ending. Both ideas can make a story.'],
+  sentence:['Make a Sentence','Choose a person, an action and a thing. Listen to the complete sentence.']
+};
+let mode='phrases',storyIndex=0,panelIndex=0,order=[],revealed=false,chosenNext=null;
+let recorder=null,stream=null,recordUrl=null,recordSession=0,speechSession=0;
+const rewarded=new Set();
+function element(tag,cls,text){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+function button(label,action,cls='button secondary'){
+  const b=element('button',cls,label);b.type='button';b.onclick=action;return b;
+}
+function silence(){
+  speechSession++;
+  window.speechSynthesis?.cancel();
+}
+async function say(en,zh){
+  silence();
+  const session=speechSession;
+  await speak(en,'en-AU');
+  if(zh && session===speechSession)await speak(zh,'zh-CN');
+}
+const art={
+  '🪥 🧒':'<path d="M172 85l65 0" stroke="#40a7ce" stroke-width="9" stroke-linecap="round"/><path d="M220 79v-13m8 13v-13m8 13v-13" stroke="#fff" stroke-width="6"/>',
+  '👕 👟':'<path d="M180 50l22-13 16 12 16-12 22 13-11 23-12-5v51h-31V68l-13 5z" fill="#71a9ed" stroke="#4778ba" stroke-width="3"/><path d="M185 128q26 3 39-10l20 13 13 4v13h-72z" fill="#f29a64"/>',
+  '🎒 📚':'<rect x="177" y="55" width="75" height="92" rx="20" fill="#f4a65e"/><rect x="186" y="103" width="56" height="35" rx="10" fill="#e47b47"/><path d="M196 55q17-27 36 0" fill="none" stroke="#b96136" stroke-width="7"/>',
+  '👋 🧒':'<path d="M135 99l27-33 9-19" fill="none" stroke="#d99569" stroke-width="12" stroke-linecap="round"/><circle cx="174" cy="42" r="9" fill="#d99569"/><path d="M187 35l9-8m-4 21 13-3" stroke="#e4ad42" stroke-width="4"/>',
+  '📖 🧒':'<path d="M163 83q26-15 50 2 25-17 51-2v55q-25-12-51 2-24-14-50-2z" fill="#fff6da" stroke="#6489cb" stroke-width="5"/><path d="M213 86v53" stroke="#6489cb" stroke-width="4"/>',
+  '🧸 📦':'<rect x="169" y="96" width="94" height="50" rx="8" fill="#d69d62"/><circle cx="215" cy="79" r="23" fill="#ba8051"/><circle cx="198" cy="60" r="10" fill="#ba8051"/><circle cx="232" cy="60" r="10" fill="#ba8051"/>',
+  '🪴 💧':'<path d="M182 103h68l-10 44h-48z" fill="#d98950"/><path d="M216 104V54" stroke="#43895e" stroke-width="6"/><ellipse cx="199" cy="66" rx="22" ry="10" fill="#63b97b" transform="rotate(25 199 66)"/><ellipse cx="232" cy="54" rx="21" ry="10" fill="#63b97b" transform="rotate(-28 232 54)"/><path d="M170 55l9 13m-15 0 9 13" stroke="#63b7e8" stroke-width="5" stroke-linecap="round"/>',
+  '🍂 🧒':'<path d="M173 120q20-25 41 0-21 26-41 0m47 13q15-20 34 0-18 19-34 0" fill="#d78b39"/><path d="M180 120l30 1m15 12 24 1" stroke="#9c642b" stroke-width="3"/>',
+  '🐶 🥣':'<ellipse cx="218" cy="137" rx="42" ry="11" fill="#78a9dc"/><path d="M183 89q0-31 33-31t33 31v31h-66z" fill="#d89a5c"/><ellipse cx="187" cy="87" rx="13" ry="22" fill="#ae7145"/><circle cx="209" cy="86" r="4"/><circle cx="232" cy="86" r="4"/><ellipse cx="220" cy="100" rx="9" ry="6" fill="#513c32"/>',
+  '📺 💡':'<rect x="168" y="48" width="105" height="70" rx="8" fill="#42577a"/><rect x="176" y="56" width="89" height="53" rx="4" fill="#91d6f5"/><path d="M220 118v15m-25 4h50" stroke="#42577a" stroke-width="7"/><path d="M181 96l25-24 21 16 17-12 19 20" fill="#75b988"/>',
+  '🛋️ 🧒':'<rect x="167" y="78" width="102" height="54" rx="14" fill="#86a9de"/><rect x="158" y="105" width="119" height="37" rx="12" fill="#668fcb"/><path d="M173 141v10m88-10v10" stroke="#526c91" stroke-width="6"/>',
+  '📺 🌙':'<rect x="168" y="48" width="105" height="70" rx="8" fill="#42577a"/><rect x="176" y="56" width="89" height="53" rx="4" fill="#344563"/><path d="M220 118v15m-25 4h50" stroke="#42577a" stroke-width="7"/>',
+  '🧺 🫧':'<rect x="178" y="60" width="80" height="86" rx="10" fill="#d7e7f4" stroke="#829eb9" stroke-width="4"/><circle cx="218" cy="108" r="27" fill="#8bc7e7" stroke="#829eb9" stroke-width="5"/><circle cx="199" cy="73" r="5" fill="#6f92b1"/><path d="M199 107q19 15 38 0" fill="none" stroke="#e6f8ff" stroke-width="5"/>',
+  '👕 👐':'<path d="M176 94l22-12 16 10 16-10 22 12-11 20-12-5v35h-30v-35l-12 5z" fill="#80b8e9"/><path d="M199 117h32m-32 11h32" stroke="#4778ba" stroke-width="3"/>',
+  '🗄️ 👕':'<rect x="176" y="45" width="80" height="104" rx="5" fill="#dba675"/><path d="M179 76h74m-74 32h74" stroke="#a8744d" stroke-width="4"/><path d="M207 63h18m-18 27h18m-18 32h18" stroke="#8b6248" stroke-width="5" stroke-linecap="round"/>',
+  '🚪 👋':'<rect x="182" y="37" width="64" height="112" rx="4" fill="#c68b5c" stroke="#9c6743" stroke-width="5"/><circle cx="231" cy="98" r="5" fill="#f3cf73"/><path d="M249 58l14-8m-12 22 18-2" stroke="#e4ad42" stroke-width="4"/>',
+  '⚽ 🦶':'<circle cx="219" cy="119" r="28" fill="#fff" stroke="#536983" stroke-width="3"/><path d="M219 104l13 10-5 15h-17l-5-15z" fill="#536983"/><path d="M167 113l15-8m-13 21 16-5" stroke="#87aaca" stroke-width="4"/>',
+  '🤝 ⚽':'<circle cx="221" cy="116" r="26" fill="#fff" stroke="#536983" stroke-width="3"/><path d="M221 102l13 10-5 15h-16l-5-15z" fill="#536983"/>'
+};
+function picture(visual){
+  const box=element('div','story-picture');
+  box.setAttribute('role','img');
+  const panel=stories.flatMap(story=>story.panels).find(p=>p[0]===visual);
+  box.setAttribute('aria-label',panel ? panel[1] : visual);
+  if(art[visual]){
+    const garden=['🪴 💧','🍂 🧒','🐶 🥣','⚽ 🦶','🤝 ⚽'].includes(visual);
+    const bg=garden ? '#d9f2cb' : '#f6dfc2';
+    const svg='<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="320" height="175" fill="#dff1ff"/><path d="M0 121h320v54H0z" fill="'+bg+'"/><g><path d="M75 100q-18 9-19 38h60q-2-30-21-38z" fill="#6d9ee5"/><path d="M66 115l-16 17m52-17 27 10" stroke="#d99569" stroke-width="10" stroke-linecap="round"/><circle cx="84" cy="72" r="29" fill="#e4a77b"/><path d="M55 70q-2-39 30-38 34 2 29 38-14-17-30-20-9 16-29 20" fill="#65463a"/><circle cx="75" cy="73" r="3" fill="#44372e"/><circle cx="95" cy="73" r="3" fill="#44372e"/><path d="M76 85q9 9 18 0" fill="none" stroke="#a2594e" stroke-width="3" stroke-linecap="round"/></g>'+art[visual]+'</svg>';
+    box.innerHTML=svg;
+  }else visual.split(' ').forEach(icon=>box.append(element('span','',icon)));
+  return box;
+}
+function addPhraseHint(parent,phrase){
+  const p=phraseByText.get(phrase);
+  if(!p)return;
+  const row=element('div','story-actions');
+  row.append(button('🔊 '+p.text,()=>say(p.text,p.meaning)));
+  parent.append(row);
+}
+function reward(){
+  const key=rewardKey();
+  if(rewarded.has(key))return;
+  rewarded.add(key);awardStar();
+  $('storyStatus').textContent='Lovely storytelling! +1 star!';
+  $('storyReward').disabled=true;
+}
+function rewardKey(){
+  return mode==='sentence' ? ['sentence',personIndex,verbIndex,objectIndex].join('-') : mode+'-'+storyIndex;
+}
+function stopRecording(){
+  recordSession++;
+  if(recorder && recorder.state!=='inactive')recorder.stop();
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  recorder=null;stream=null;
+  if(recordUrl){URL.revokeObjectURL(recordUrl);recordUrl=null}
+}
+function addRecorder(parent){
+  const box=element('div','story-box');
+  box.append(element('h3','','🎤 Practice speaking'),element('p','','Optional recording stays in this page until you leave the activity.'));
+  const audio=element('audio');audio.controls=true;audio.hidden=true;
+  let recording=false;
+  const toggle=button('🎙️ Record',async()=>{
+    if(recording && recorder && recorder.state!=='inactive'){
+      recorder.stop();recording=false;toggle.textContent='🎙️ Record again';return;
+    }
+    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){
+      note.textContent='Recording is unavailable in this browser.';return;
+    }
+    const session=++recordSession;
+    try{
+      const media=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(session!==recordSession || !box.isConnected){media.getTracks().forEach(t=>t.stop());return}
+      stream=media;
+      const current=new MediaRecorder(media);recorder=current;
+      const chunks=[];
+      current.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      current.onstop=()=>{
+        media.getTracks().forEach(t=>t.stop());
+        if(session!==recordSession || !box.isConnected)return;
+        if(recordUrl)URL.revokeObjectURL(recordUrl);
+        recordUrl=URL.createObjectURL(new Blob(chunks,{type:current.mimeType||'audio/webm'}));
+        audio.src=recordUrl;audio.hidden=false;
+      };
+      current.start();recording=true;toggle.textContent='⏹ Stop';note.textContent='Recording…';
+    }catch(_){note.textContent='Microphone permission was not available.'}
+  });
+  const note=element('p','help','');
+  box.append(toggle,note,audio);parent.append(box);
+}
+function shuffled(){
+  const a=[0,1,2];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  if(a.every((v,i)=>v===i))[a[0],a[1]]=[a[1],a[0]];
+  return a;
+}
+function renderPicture(story,root){
+  const panel=story.panels[panelIndex];
+  root.append(picture(panel[0]),element('p','progress','Picture '+(panelIndex+1)+' of '+story.panels.length));
+  const questions=[
+    ['Who can you see?','你看到了谁？',story.who],
+    ['Where are they?','他们在哪里？',story.place],
+    ['What are they doing?','他们在做什么？',panel[2]],
+    ['How might they feel?','他们可能有什么感受？',story.feeling]
+  ];
+  const box=element('div','story-box');
+  questions.forEach(([en,zh])=>box.append(button('🔊 '+en,()=>say(en,zh))));
+  root.append(box);
+  const hint=element('div','story-box');hint.hidden=!revealed;
+  if(revealed){
+    hint.append(element('p','',story.who+' · '+story.place+' · '+story.feeling));
+    hint.append(element('p','sentence-display',panel[2]));
+    addPhraseHint(hint,panel[1]);
+    hint.append(button('🔊 Hear the sentence',()=>say(panel[2],panel[3])));
+  }
+  root.append(button(revealed?'Hide hint':'Show a sentence hint',()=>{revealed=!revealed;render()}),hint);
+  const controls=element('div','story-actions');
+  const prev=button('◀',()=>{panelIndex--;revealed=false;render()});
+  const next=button('▶',()=>{panelIndex++;revealed=false;render()});
+  prev.disabled=panelIndex===0;next.disabled=panelIndex===story.panels.length-1;
+  controls.append(prev,next);root.append(controls);
+}
+function moveOrder(from,to){
+  if(from===to || from<0 || to<0 || to>=order.length)return;
+  const [item]=order.splice(from,1);order.splice(to,0,item);render();
+}
+function renderOrder(story,root){
+  const grid=element('div','story-panels');
+  order.forEach((id,pos)=>{
+    const card=element('div','story-card');card.draggable=true;
+    card.append(picture(story.panels[id][0]),element('div','progress','Position '+(pos+1)));
+    card.ondragstart=e=>e.dataTransfer.setData('text/plain',String(pos));
+    card.ondragover=e=>e.preventDefault();
+    card.ondrop=e=>{e.preventDefault();moveOrder(Number(e.dataTransfer.getData('text/plain')),pos)};
+    const controls=element('div','story-actions');
+    const left=button('◀',()=>moveOrder(pos,pos-1)),right=button('▶',()=>moveOrder(pos,pos+1));
+    left.setAttribute('aria-label','Move picture earlier');right.setAttribute('aria-label','Move picture later');
+    left.disabled=pos===0;right.disabled=pos===order.length-1;
+    controls.append(left,right);card.append(controls);grid.append(card);
+  });
+  root.append(grid,button('Check the order',()=>{
+    if(order.every((v,i)=>v===i))reward();
+    else $('storyStatus').textContent='Try moving the pictures again. What happens first?';
+  }),button('🔊 Hear the story',()=>say(story.panels.map(p=>p[2]).join(' '),story.panels.map(p=>p[3]).join(''))));
+}
+function renderTell(story,root){
+  const grid=element('div','story-panels');
+  story.panels.forEach((p,i)=>{
+    const card=element('div','story-card');
+    card.append(element('div','progress',['First','Then','Finally'][i]),picture(p[0]));
+    if(revealed){card.append(element('p','',p[2]));addPhraseHint(card,p[1])}
+    grid.append(card);
+  });
+  root.append(grid,button(revealed?'Hide sentence hints':'Show phrase and sentence hints',()=>{stopRecording();revealed=!revealed;render()}));
+  root.append(button('🔊 Hear the story',()=>say(story.panels.map(p=>p[2]).join(' '),story.panels.map(p=>p[3]).join(''))));
+  addRecorder(root);
+}
+function renderNext(story,root){
+  root.append(picture(story.panels[2][0]),element('p','help','What could happen after this?'));
+  story.next.forEach(([phrase,line,zh],i)=>{
+    const p=phraseByText.get(phrase);
+    root.append(button((p?.icon||'✨')+' '+phrase,()=>{
+      chosenNext=i;window.speechSynthesis?.cancel();render();say(line,zh);reward();
+    }));
+  });
+  if(chosenNext!==null){
+    const [,line,zh]=story.next[chosenNext];
+    const box=element('div','story-box');
+    box.append(element('p','sentence-display',line),button('🔊 Listen',()=>say(line,zh)));
+    root.append(box);
+  }
+}
+const people=[
+  ['I','我','🙂'],['you','你','👋'],['he','他','👦'],['she','她','👧'],['we','我们','👫'],['they','他们','👥']
+];
+const things={
+  book:['a book','一本书','📖'],door:['the door','门','🚪'],window:['the window','窗户','🪟'],
+  plants:['the plants','植物','🪴'],garden:['the garden','花园','🌷'],dog:['the dog','狗','🐶'],
+  cat:['the cat','猫','🐱'],ball:['a ball','一个球','⚽'],picture:['a picture','一幅画','🎨'],
+  clothes:['the clothes','衣服','👕'],tv:['the TV','电视机','📺'],light:['the light','灯','💡'],
+  bag:['a bag','一个包','🎒'],table:['the table','桌子','🍽️']
+};
+const verbs=[
+  ['read','reads','读','📖',['book']],
+  ['open','opens','打开','🚪',['door','window']],
+  ['close','closes','关上','🪟',['door','window']],
+  ['water','waters','给……浇水','💧',['plants','garden']],
+  ['feed','feeds','喂','🥣',['dog','cat']],
+  ['kick','kicks','踢','⚽',['ball']],
+  ['draw','draws','画','🎨',['picture']],
+  ['wash','washes','洗','🫧',['clothes']],
+  ['fold','folds','叠','👕',['clothes']],
+  ['turn on','turns on','打开','🔆',['tv','light']],
+  ['turn off','turns off','关掉','🌙',['tv','light']],
+  ['pack','packs','收拾','🎒',['bag']],
+  ['clean','cleans','擦干净','🧽',['table']]
+];
+let personIndex=0,verbIndex=0,objectIndex=0;
+function renderSentence(root){
+  const person=people[personIndex],verb=verbs[verbIndex];
+  const object=things[verb[4][objectIndex]];
+  const subject=person[0][0].toUpperCase()+person[0].slice(1);
+  const en=subject+' '+((personIndex===2 || personIndex===3)?verb[1]:verb[0])+' '+object[0]+'.';
+  const verbZh=verb[0]==='water' ? '给'+object[1]+'浇水' : verb[2]+object[1];
+  const zh=person[1]+verbZh+'。';
+  function choices(title,items,selected,onChoose){
+    const box=element('div','story-box');
+    box.append(element('h3','',title));
+    const row=element('div','word-choices');
+    items.forEach(([label,meaning,icon],i)=>{
+      const b=button(icon+' '+label,()=>{onChoose(i);render();say(label,meaning)});
+      b.setAttribute('aria-pressed',String(i===selected));row.append(b);
+    });
+    box.append(row);root.append(box);
+  }
+  choices('1 · Who? Pronouns',people,personIndex,i=>personIndex=i);
+  choices('2 · What do they do? Verbs',verbs.map(v=>[v[0],v[2],v[3]]),verbIndex,i=>{verbIndex=i;objectIndex=0});
+  choices('3 · What? Nouns',verb[4].map(key=>things[key]),objectIndex,i=>objectIndex=i);
+  const result=element('div','story-box');
+  result.append(element('p','sentence-display',en),button('🔊 Hear the sentence',()=>say(en,zh)));
+  if(personIndex===2 || personIndex===3){
+    result.append(element('p','help','With he or she, use “'+verb[1]+'”.'));
+  }
+  root.append(result);
+}
+function render(){
+  stopRecording();
+  silence();
+  const root=$('storyContent');root.replaceChildren();
+  $('storyStatus').textContent='';
+  const story=stories[storyIndex];
+  $('storyTitle').textContent=modes[mode][0];
+  $('storyHelp').textContent=modes[mode][1];
+  $('storyChoice').parentElement.hidden=mode==='sentence';
+  $('storyReward').hidden=mode==='order' || mode==='next';
+  $('storyReward').disabled=rewarded.has(rewardKey());
+  $('storyReward').textContent=mode==='sentence'?'✨ I made a sentence!':'✨ I told the story!';
+  $('storyNext').hidden=mode==='sentence';
+  if(mode==='picture')renderPicture(story,root);
+  if(mode==='order')renderOrder(story,root);
+  if(mode==='tell')renderTell(story,root);
+  if(mode==='next')renderNext(story,root);
+  if(mode==='sentence')renderSentence(root);
+}
+function selectMode(value){
+  mode=value;stopRecording();silence();
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  $('phrasePractice').hidden=mode!=='phrases';
+  $('storyPractice').hidden=mode==='phrases';
+  if(mode==='phrases')return;
+  panelIndex=0;revealed=false;chosenNext=null;order=shuffled();
+  render();
+}
+stories.forEach((story,i)=>{
+  const option=element('option','',story.title);option.value=String(i);$('storyChoice').append(option);
+});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
+$('storyChoice').onchange=()=>{
+  storyIndex=Number($('storyChoice').value);panelIndex=0;revealed=false;chosenNext=null;order=shuffled();render();
+};
+$('storyNext').onclick=()=>{
+  storyIndex=(storyIndex+1)%stories.length;$('storyChoice').value=String(storyIndex);
+  panelIndex=0;revealed=false;chosenNext=null;order=shuffled();render();
+};
+$('storyReward').onclick=reward;
+window.addEventListener('pagehide',stopRecording);
+})();
+</script></body></html>
