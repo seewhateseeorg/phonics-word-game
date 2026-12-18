@@ -293,7 +293,10 @@
         { name: 'Year 1', focus: 'Practise common blends, digraphs and long vowel spellings.', groups: [
           ['Consonant blends', 'Keep both consonant sounds when blending, as in frog.', 'frog|🐸|青蛙;crab|🦀|螃蟹;flag|🚩|旗子;spin|🌀|旋转;nest|🪺|鸟巢;milk|🥛|牛奶;stop|🛑|停;drum|🥁|鼓'],
           ['Digraphs', 'Two letters can spell one sound, as in sh or ch.', 'fish|🐟|鱼;ship|🚢|船;chin|🙂|下巴;shop|🛒|商店;thin|📏|薄的;duck|🦆|鸭子;ring|💍|戒指;dish|🍽️|餐盘'],
-          ['Long vowels', 'Look for silent e and vowel teams such as ai, ee and oa.', 'cake|🍰|蛋糕;kite|🪁|风筝;home|🏠|家;rain|🌧️|雨;feet|🦶|脚;boat|⛵|船;night|🌙|夜晚;moon|🌕|月亮']
+          ['Long vowels', 'Look for silent e and vowel teams such as ai, ee and oa.', 'cake|🍰|蛋糕;kite|🪁|风筝;home|🏠|家;rain|🌧️|雨;feet|🦶|脚;boat|⛵|船;night|🌙|夜晚;moon|🌕|月亮'],
+          ['Final blends · nt, nd, mp, st, nk', 'A final blend has two sounds. Say both sounds close together, such as n–t in tent.', 'ant|🐜|蚂蚁;tent|⛺|帐篷;mint|🌿|薄荷;hand|✋|手;sand|🏖️|沙子;pond|🐸|池塘;lamp|💡|台灯;jump|🤸|跳;camp|🏕️|露营;nest|🪺|鸟巢;list|📋|清单;bank|🏦|银行;sink|🚰|水槽'],
+          ['Final digraphs · ck, sh, ch, th, ng', 'Two letters can spell one sound. Try the ending in duck, fish or lunch.', 'duck|🦆|鸭子;rock|🪨|石头;sock|🧦|袜子;fish|🐟|鱼;dish|🍽️|餐盘;brush|🖌️|刷子;beach|🏖️|海滩;lunch|🥪|午餐;peach|🍑|桃子;mouth|👄|嘴;ring|💍|戒指;king|👑|国王'],
+          ['Plurals · more than one', 'Add s or es to show more than one. Listen to the ending and keep the base word together.', 'cats|🐱|猫（复数）;dogs|🐶|狗（复数）;books|📚|书（复数）;cups|☕|杯子（复数）;hats|🎩|帽子（复数）;pigs|🐷|猪（复数）;bags|👜|包（复数）;bees|🐝|蜜蜂（复数）;boxes|📦|盒子（复数）;buses|🚌|公交车（复数）;dishes|🍽️|盘子（复数）;wishes|🌠|愿望（复数）;matches|🔥|火柴（复数）;foxes|🦊|狐狸（复数）']
         ]},
         { name: 'Year 2', focus: 'Read common two-syllable words and build simple word families.', groups: [
           ['Compound words', 'Join two known words to make a compound word.', 'sun·set|🌅|日落;rain·coat|🧥|雨衣;foot·ball|⚽|足球;sea·shell|🐚|贝壳;play·ground|🛝|操场;bed·room|🛏️|卧室;cup·cake|🧁|纸杯蛋糕;door·bell|🔔|门铃'],
@@ -398,6 +401,26 @@
           ]
         },
         {
+          id: 'blends', title: 'Consonant blends',
+          rule: 'A blend has two consonant sounds close together. In tent, say n then t. In frog, say f then r.',
+          sounds: [
+            { letters: 'nt', ipa: '/n/ + /t/', pattern: 'tent', examples: ['ant', 'tent', 'mint'] },
+            { letters: 'nd', ipa: '/n/ + /d/', pattern: 'hand', examples: ['hand', 'sand', 'pond'] },
+            { letters: 'mp', ipa: '/m/ + /p/', pattern: 'lamp', examples: ['lamp', 'jump', 'camp'] },
+            { letters: 'st', ipa: '/s/ + /t/', pattern: 'nest', examples: ['nest', 'list', 'stop'] },
+            { letters: 'nk', ipa: '/ŋ/ + /k/', pattern: 'bank', examples: ['bank', 'sink'] }
+          ]
+        },
+        {
+          id: 'plurals', title: 'Plurals: more than one',
+          rule: 'A plural often adds s or es to a base word. The ending can sound like /s/, /z/ or /ɪz/. Listen to the whole word.',
+          sounds: [
+            { letters: 's', ipa: '/s/', pattern: 'cats', examples: ['cats', 'cups', 'books'] },
+            { letters: 's', ipa: '/z/', pattern: 'dogs', examples: ['dogs', 'pigs', 'bees'] },
+            { letters: 'es', ipa: '/ɪz/', pattern: 'boxes', examples: ['boxes', 'buses', 'dishes'] }
+          ]
+        },
+        {
           id: 'digraphs', title: 'Consonant digraphs',
           rule: 'A digraph is two letters working together to spell one consonant sound.',
           sounds: [
@@ -498,6 +521,7 @@
       const phonemeAudioCache = new Map();
       function preloadPhoneme(src) {
         if (!src) return null;
+        if (Array.isArray(src)) { src.forEach(preloadPhoneme); return null; }
         if (!phonemeAudioCache.has(src)) {
           const audio = new Audio(src);
           audio.preload = 'auto';
@@ -509,6 +533,33 @@
       }
 
       function startPhonemeLoop(src) {
+        if (Array.isArray(src)) {
+          const audios = src.map(preloadPhoneme).filter(Boolean);
+          let stopped = false, position = 0, timer, current;
+          let settle;
+          const done = new Promise(resolve => { settle = resolve; });
+          const stop = () => {
+            if (stopped) return;
+            stopped = true;
+            clearTimeout(timer);
+            if (current) {
+              current.onended = null;
+              current.pause();
+              try { current.currentTime = 0; } catch (_) {}
+            }
+            settle();
+          };
+          const playNext = () => {
+            if (stopped || !audios.length) { stop(); return; }
+            current = audios[position++ % audios.length];
+            try { current.currentTime = 0; } catch (_) {}
+            current.onended = () => { current.onended = null; timer = setTimeout(playNext, 65); };
+            const playing = current.play();
+            if (playing?.catch) playing.catch(stop);
+          };
+          playNext();
+          return { done, stop };
+        }
         const audio = preloadPhoneme(src);
         let settle;
         let stopped = false;
@@ -651,6 +702,23 @@
         puzzleScreen.hidden = false;
       });
 
+      // Blends retain both consonant sounds. Digraphs spell one sound.
+      const blendChunks = Object.fromEntries([
+        'a|nt','t|e|nt','m|i|nt','h|a|nd','s|a|nd','p|o|nd',
+        'l|a|mp','j|u|mp','c|a|mp','n|e|st','l|i|st','b|a|nk','s|i|nk',
+        'fr|o|g','cr|a|b','fl|a|g','sp|i|n','m|i|lk','st|o|p','dr|u|m'
+      ].map(parts => [parts.replaceAll('|', ''), parts.split('|')]));
+      const blendSounds = {
+        nt: ['n','t'], nd: ['n','d'], mp: ['m','p'], st: ['s','t'],
+        nk: ['ng','k'], lk: ['l','k'], fr: ['f','r'], cr: ['k','r'],
+        fl: ['f','l'], sp: ['s','p'], dr: ['d','r']
+      };
+      const pluralParts = Object.fromEntries([
+        ['cat','s','s'], ['dog','s','z'], ['book','s','s'], ['cup','s','s'],
+        ['hat','s','s'], ['pig','s','z'], ['bag','s','z'], ['bee','s','z'],
+        ['box','es','iz'], ['bus','es','iz'], ['dish','es','iz'],
+        ['wish','es','iz'], ['match','es','iz'], ['fox','es','iz']
+      ].map(([base, ending, sound]) => [base + ending, { base, ending, sound }]));
       const chunkOverrides = {
         bottle: ['b','o','tt','l','e'], chopsticks: ['ch','o','p','s','t','i','ck','s'], popcorn: ['p','o','p','c','or','n'], pretzel: ['p','r','e','t','z','e','l'],
         yoghurt: ['y','o','g','h','u','r','t'], cereal: ['c','e','r','i','a','l'], sandwich: ['s','a','n','d','w','i','ch'], biscuit: ['b','i','s','c','u','i','t'],
@@ -679,6 +747,7 @@
       };
       const soundToken = { ll:'l', dd:'d', bb:'b', pp:'p', rr:'r', ss:'s', ff:'f', tt:'t', mm:'m', nn:'n', gg:'g', zz:'z', cc:'k', kn:'n', ph:'f', au:'or', ou:'ow', wr:'r', ge:'j', ie:'ee', ey:'ee', eigh:'ai', ei:'ai', eer:'ear', ea:'ee', ck:'k', er:'er', or:'or', aw:'or', ue:'oo', y:'ee', u:'u_short' };
       function useSchoolParts(word) {
+        if (pluralParts[word] && (schoolYear.value === 'all' || Number(schoolYear.value) <= 1)) return false;
         return (schoolYear.value !== 'all' && Number(schoolYear.value) >= 2)
           || (!originalWords.has(word) && schoolEntries.has(word));
       }
@@ -686,6 +755,11 @@
         if (useSchoolParts(word) && schoolEntries.has(word)) {
           return schoolEntries.get(word).map((chunk, targetIndex) => ({ chunk, targetIndex }));
         }
+        if (pluralParts[word]) {
+          const { base, ending } = pluralParts[word];
+          return [base, ending].map((chunk, targetIndex) => ({ chunk, targetIndex }));
+        }
+        if (blendChunks[word]) return blendChunks[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
         if (chunkOverrides[word]) return chunkOverrides[word].map((chunk, targetIndex) => ({ chunk, targetIndex }));
         const graphemes = ['sh','ch','th','ng','ck','ee','oo','ai','ay','igh','oa','ow','oi','oy','ar','or','er','ir','ur'];
         const chunks = [];
@@ -709,6 +783,15 @@
       }
       function soundPathFor(piece) {
         if (useSchoolParts(answer)) return null;
+        const plural = pluralParts[answer];
+        if (plural) {
+          if (piece.targetIndex === 0) return null;
+          const sounds = plural.sound === 'iz' ? ['i','z'] : [plural.sound];
+          return sounds.map(sound => phonicademyAudio(sound));
+        }
+        if (blendChunks[answer] && blendSounds[piece.chunk]) {
+          return blendSounds[piece.chunk].map(sound => phonicademyAudio(sound));
+        }
         const explicitSound = wordSoundOverrides[answer]?.[piece.targetIndex];
         if (explicitSound === null) return null;
         if (explicitSound) return explicitSound === 'u_short' ? phonemeAudio.u_short : phonicademyAudio(explicitSound);
@@ -737,11 +820,11 @@
           preview.textContent = piece.chunk;
           document.body.append(preview);
           let phonemeAudio;
-          if (useSchoolParts(answer)) {
+          if (useSchoolParts(answer) || (pluralParts[answer] && piece.targetIndex === 0)) {
             window.speechSynthesis?.cancel();
             let settle;
             const done = new Promise(resolve => { settle = resolve; });
-            speak(answer, 'en-AU').then(settle);
+            speak(pluralParts[answer] && !useSchoolParts(answer) ? pluralParts[answer].base : answer, 'en-AU').then(settle);
             phonemeAudio = { done, stop: () => { window.speechSynthesis?.cancel(); settle(); } };
           } else {
             phonemeAudio = startPhonemeLoop(piece.soundPath);
@@ -825,6 +908,9 @@
       }
 
       function soundFactFor(word) {
+        if (pluralParts[word]) return 'A plural means more than one. Add s or es to the base word. Listen to the ending: it may sound like s, z or iz.';
+        const blend = blendChunks[word]?.find(chunk => blendSounds[chunk]);
+        if (blend) return `In “${word}”, ${blend} is a consonant blend. You can hear both sounds close together.`;
         if (/(sh|ch|th|ck|ng)/.test(word)) return `Letters can team up to spell one sound. Look for a team in “${word}”.`;
         if (/(ee|ai|ay|igh|oa|oo|ea|ow|ue)/.test(word)) return `A vowel team can work together to spell one sound in “${word}”.`;
         if (/e$/.test(word)) return `A final e is often quiet. Listen for the sounds that build “${word}”.`;
