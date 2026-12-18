@@ -153,6 +153,10 @@ const phrases=[
 ,{cat:'Story actions',icon:'🌲',text:'walk through the forest',meaning:'穿过森林'}
 ,{cat:'Story actions',icon:'🚪',text:'knock on the door',meaning:'敲门'}
 ,{cat:'Story actions',icon:'🤗',text:'hug Grandma',meaning:'拥抱奶奶'}
+,{cat:'Story actions',icon:'🏠',text:'build a house',meaning:'建房子'}
+,{cat:'Story actions',icon:'💨',text:'blow the house down',meaning:'把房子吹倒'}
+,{cat:'Story actions',icon:'🏃',text:'run to the brick house',meaning:'跑到砖房去'}
+,{cat:'Story actions',icon:'🧱',text:'stay safe',meaning:'安全地待着'}
 ];
 const $=id=>document.getElementById(id),category=$('category');let active=[],index=0,done=false,stars=0,streak=0;try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
 function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'phrase':'phrases'} in a row`}
@@ -173,13 +177,20 @@ const $=id=>document.getElementById(id);
 const phraseByText=new Map(phrases.map(p=>[p.text,p]));
 // Each picture uses an original scene and a phrase from the practice bank.
 const stories=[
-  {title:'Little Red Riding Hood · 小红帽',who:'Little Red Riding Hood, Grandma and the wolf',place:'In the forest and at Grandma’s house',feeling:'Curious, careful and happy',fairy:true,panels:[
+  {title:'Little Red Riding Hood · 小红帽',who:'Little Red Riding Hood, Grandma and the wolf',place:'In the forest and at Grandma’s house',feeling:'Curious, careful and happy',fairy:'red',panels:[
     ['red-hood-1','carry a basket','Mum gives Red a basket of food.','妈妈给小红帽一篮食物。'],
     ['red-hood-2','walk through the forest','Red walks through the forest.','小红帽穿过森林。'],
     ['red-hood-3','knock on the door','A wolf knocks on Grandma’s door.','一只狼敲奶奶家的门。'],
     ['red-hood-4','knock on the door','Red knocks, and Grandma opens the door with a ranger.','小红帽敲门，奶奶和护林员一起开门。'],
     ['red-hood-5','hug Grandma','Red hugs Grandma, and the wolf runs away.','小红帽拥抱奶奶，狼跑走了。']
   ],next:[['read a book','Red and Grandma read a book together.','小红帽和奶奶一起读书。'],['eat breakfast','They share the food in the basket.','他们一起吃篮子里的食物。']]},
+  {title:'The Three Little Pigs · 三只小猪',who:'Three little pigs and a wolf',place:'Outside the pigs’ houses',feeling:'Worried, then safe and happy',fairy:'pigs',panels:[
+    ['three-pigs-1','build a house','The three pigs build houses of straw, wood and bricks.','三只小猪分别用稻草、木头和砖建房子。'],
+    ['three-pigs-2','blow the house down','The wolf blows down the straw house.','狼吹倒了草房。'],
+    ['three-pigs-3','blow the house down','The wolf blows down the wooden house.','狼吹倒了木房。'],
+    ['three-pigs-4','run to the brick house','The pigs run to the brick house. It stays up.','小猪们跑进砖房，砖房没有倒。'],
+    ['three-pigs-5','stay safe','The three pigs are safe together.','三只小猪在一起，安全了。']
+  ],next:[['read a book','The pigs read a book together.','小猪们一起读书。'],['have a snack','The pigs have a snack together.','小猪们一起吃点心。']]},
   {title:'Getting ready for kindy',who:'A child',place:'At home',feeling:'Ready and excited',panels:[
     ['🪥 🧒','brush my teeth','I brush my teeth.','我刷牙。'],
     ['👕 👟','get dressed','I get dressed and put on my shoes.','我穿好衣服和鞋子。'],
@@ -301,12 +312,66 @@ function redHoodPicture(sceneNumber){
   if(sceneNumber===5)scene=sky+tree(24,125,.9)+house(228,104)+adult(136,90,.9,'grandma')+child(96,108,.72)+wolf(289,122,.45);
   return `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${scene}</svg>`;
 }
+function threePigsPicture(scene){
+  const pig=(x,y,s=1,shirt='#6d9edc')=>`<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-21 26q-13-11-12 2 0 8 8 4" fill="none" stroke="#c87983" stroke-width="3"/>
+    <path d="M-16 13q-13 14-12 33h56q-1-21-13-33z" fill="${shirt}"/>
+    <path d="M-19 22l-10 12m48-12 10 12" stroke="#f2a8ad" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-13 45v9m26-9v9" stroke="#a6636c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-20-12l-4-20q13 0 19 15m25 5 4-20Q11-32 5-17" fill="#eb969f" stroke="#c87983" stroke-width="2"/>
+    <ellipse cy="-4" rx="24" ry="22" fill="#f5b5b8"/>
+    <circle cx="-9" cy="-9" r="3" fill="#53404a"/><circle cx="9" cy="-9" r="3" fill="#53404a"/>
+    <ellipse cy="3" rx="12" ry="8" fill="#e88d99"/><circle cx="-4" cy="3" r="2" fill="#a85b6a"/><circle cx="4" cy="3" r="2" fill="#a85b6a"/>
+  </g>`;
+  const house=(x,y,s,kind)=>{
+    const wall=kind==='straw'?'#e8c76c':kind==='wood'?'#cb9562':'#c4775c';
+    const roof=kind==='straw'?'#caa54d':kind==='wood'?'#916142':'#98503e';
+    let texture='';
+    if(kind==='straw'){
+      for(let i=0;i<7;i++)texture+=`<path d="M${-32+i*10} -12l-3 17m4 5-2 13" stroke="#bb9645" stroke-width="2"/>`;
+    }else if(kind==='wood'){
+      for(let i=0;i<5;i++)texture+=`<path d="M-35 ${-12+i*9}h70" stroke="#94653f" stroke-width="3"/>`;
+    }else{
+      for(let i=0;i<5;i++){
+        const y=-13+i*10;
+        texture+=`<path d="M-35 ${y}h70 M${i%2?-23:-13} ${y}v10 M${i%2?2:12} ${y}v10" stroke="#f0c1a4" stroke-width="2"/>`;
+      }
+    }
+    return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-35-18h70v63h-70z" fill="${wall}" stroke="#91664b" stroke-width="2"/>${texture}
+      <path d="M-43-17L0-50l43 33z" fill="${roof}" stroke="#80533d" stroke-width="2"/>
+      <path d="M-9 45V9q9-12 18 0v36z" fill="#80583d"/><circle cx="5" cy="24" r="2" fill="#f5d583"/>
+      <rect x="-29" y="-5" width="14" height="15" rx="2" fill="#a8d8e8" stroke="#80583d" stroke-width="2"/>
+    </g>`;
+  };
+  const wolf=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-20 17q-12 13-13 37h61q-3-26-19-37z" fill="#78869a"/>
+    <path d="M-24-11l-4-26 20 13q10-5 20 0l17-13-4 29 9 17-17 15h-39L-34 7z" fill="#929fb0" stroke="#657285" stroke-width="2"/>
+    <path d="M-24-29l4 15 10-7m34-8-5 15-9-7" fill="#d9a4a6"/>
+    <circle cx="-11" cy="-6" r="3" fill="#394151"/><circle cx="12" cy="-6" r="3" fill="#394151"/>
+    <path d="M-19 7q19-12 38 0l-10 14h-18z" fill="#dbe1e8"/><ellipse cy="6" rx="6" ry="4" fill="#394151"/>
+  </g>`;
+  const wind='<g fill="none" stroke="#78b9d8" stroke-width="4" stroke-linecap="round"><path d="M67 86h41q15 0 15-10t-11-9"/><path d="M72 99h58q12 0 12 10t-11 9"/><path d="M78 112h26"/></g>';
+  const debris=(x,y,wood)=>`<g transform="translate(${x} ${y})" fill="${wood?'#bb8759':'#d6b158'}" stroke="${wood?'#94653f':'#bc9842'}" stroke-width="2">
+    <path d="M-45 4l31-12 3 6-32 13z M-13 8l29-16 4 7-30 15z M13 10l27-8 2 6-28 9z"/>
+  </g>`;
+  const bg='<rect width="320" height="175" fill="#dff2ff"/><circle cx="282" cy="24" r="15" fill="#ffe092"/><path d="M0 112q65-22 137 0t183-4v67H0z" fill="#bfe4ae"/><path d="M0 145q75-16 153 2t167-2v30H0z" fill="#a9d69a"/>';
+  let art='';
+  if(scene===1)art=house(56,95,.75,'straw')+house(160,95,.75,'wood')+house(264,95,.75,'brick')+
+    pig(56,142,.49,'#e5a453')+pig(160,142,.49,'#6c9cdb')+pig(264,142,.49,'#8e79bd');
+  if(scene===2)art=wolf(37,100,.79)+wind+debris(160,132,false)+house(264,94,.78,'wood')+pig(219,138,.52,'#e5a453');
+  if(scene===3)art=wolf(37,100,.79)+wind+debris(158,132,true)+house(265,94,.8,'brick')+pig(210,138,.49,'#e5a453')+pig(241,139,.49,'#6c9cdb');
+  if(scene===4)art=wolf(37,100,.79)+wind+house(222,95,1.16,'brick')+pig(204,139,.4,'#e5a453')+pig(225,139,.4,'#6c9cdb')+pig(246,139,.4,'#8e79bd');
+  if(scene===5)art=house(160,91,1.6,'brick')+pig(99,124,.72,'#e5a453')+pig(159,124,.72,'#6c9cdb')+pig(219,124,.72,'#8e79bd');
+  return `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${bg}${art}</svg>`;
+}
 function picture(visual){
   const box=element('div','story-picture');
   box.setAttribute('role','img');
   const panel=stories.flatMap(story=>story.panels).find(p=>p[0]===visual);
   box.setAttribute('aria-label',panel ? panel[1] : visual);
-  if(visual.startsWith('red-hood-')){
+  if(visual.startsWith('three-pigs-')){
+    box.innerHTML=threePigsPicture(Number(visual.slice(-1)));
+  }else if(visual.startsWith('red-hood-')){
     box.innerHTML=redHoodPicture(Number(visual.slice(-1)));
   }else if(art[visual]){
     const garden=['🪴 💧','🍂 🧒','🐶 🥣','⚽ 🦶','🤝 ⚽'].includes(visual);
@@ -408,7 +473,7 @@ function addFairyWordPractice(root,story,index){
     if(id!==placed.length || placed.includes(id))return;
     placed.push(id);draw();
     if(placed.length===tokens.length){
-      const key='fairy-sentence-'+index;
+      const key='fairy-sentence-'+storyIndex+'-'+index;
       if(!rewarded.has(key)){rewarded.add(key);awardStar()}
       say(line,meaning);
     }
@@ -446,7 +511,7 @@ function renderPicture(story,root){
     ['What are they doing?','他们在做什么？',panel[2]],
     ['How might they feel?','他们可能有什么感受？',story.feeling]
   ];
-  if(story.fairy){
+  if(story.fairy==='red'){
     const prompts=[
       ['What is in the basket?','篮子里有什么？'],
       ['Where is Red walking?','小红帽走在哪里？'],
@@ -456,6 +521,16 @@ function renderPicture(story,root){
     ];
     questions.push(prompts[panelIndex]);
     if(panelIndex===3)questions.push(['Why does Red knock?','小红帽为什么敲门？']);
+  }
+  if(story.fairy==='pigs'){
+    const prompts=[
+      ['What are the houses made of?','房子是用什么做的？'],
+      ['What happened to the straw house?','草房发生了什么？'],
+      ['Where do the pigs run?','小猪们跑到哪里？'],
+      ['Why does the brick house stay up?','砖房为什么没有倒？'],
+      ['How do the pigs feel now?','小猪们现在感觉怎么样？']
+    ];
+    questions.push(prompts[panelIndex]);
   }
   const box=element('div','story-box');
   questions.forEach(([en,zh])=>box.append(button('🔊 '+en,()=>say(en,zh))));
@@ -467,6 +542,10 @@ function renderPicture(story,root){
     hint.append(element('p','sentence-display',line));
     addPhraseHint(hint,panel[1]);
     hint.append(button('🔊 Hear the sentence',()=>say(line,meaning)));
+    if(story.fairy==='pigs' && panelIndex===3){
+      const reason='The brick house stays up because it is strong.';
+      hint.append(element('p','sentence-display',reason),button('🔊 Hear the reason',()=>say(reason,'砖房没有倒，因为它很结实。')));
+    }
   }
   root.append(button(revealed?'Hide hint':'Show a sentence hint',()=>{revealed=!revealed;render()}),hint);
   const controls=element('div','story-actions');
