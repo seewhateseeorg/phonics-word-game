@@ -149,6 +149,10 @@ const phrases=[
 {cat:'At home',icon:'🪴',text:'water the garden',meaning:'给花园浇水'},
 {cat:'At home',icon:'🐱',text:'feed the cat',meaning:'喂猫'},
 {cat:'At home',icon:'🥘',text:'cook dinner',meaning:'做晚餐'}
+,{cat:'Story actions',icon:'🧺',text:'carry a basket',meaning:'提着篮子'}
+,{cat:'Story actions',icon:'🌲',text:'walk through the forest',meaning:'穿过森林'}
+,{cat:'Story actions',icon:'🚪',text:'knock on the door',meaning:'敲门'}
+,{cat:'Story actions',icon:'🤗',text:'hug Grandma',meaning:'拥抱奶奶'}
 ];
 const $=id=>document.getElementById(id),category=$('category');let active=[],index=0,done=false,stars=0,streak=0;try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
 function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'phrase':'phrases'} in a row`}
@@ -169,6 +173,13 @@ const $=id=>document.getElementById(id);
 const phraseByText=new Map(phrases.map(p=>[p.text,p]));
 // Each picture uses an original scene and a phrase from the practice bank.
 const stories=[
+  {title:'Little Red Riding Hood · 小红帽',who:'Little Red Riding Hood, Grandma and the wolf',place:'In the forest and at Grandma’s house',feeling:'Curious, careful and happy',fairy:true,panels:[
+    ['red-hood-1','carry a basket','Mum gives Red a basket of food.','妈妈给小红帽一篮食物。'],
+    ['red-hood-2','walk through the forest','Red walks through the forest.','小红帽穿过森林。'],
+    ['red-hood-3','knock on the door','A wolf knocks on Grandma’s door.','一只狼敲奶奶家的门。'],
+    ['red-hood-4','knock on the door','Red knocks, and Grandma opens the door with a ranger.','小红帽敲门，奶奶和护林员一起开门。'],
+    ['red-hood-5','hug Grandma','Red hugs Grandma, and the wolf runs away.','小红帽拥抱奶奶，狼跑走了。']
+  ],next:[['read a book','Red and Grandma read a book together.','小红帽和奶奶一起读书。'],['eat breakfast','They share the food in the basket.','他们一起吃篮子里的食物。']]},
   {title:'Getting ready for kindy',who:'A child',place:'At home',feeling:'Ready and excited',panels:[
     ['🪥 🧒','brush my teeth','I brush my teeth.','我刷牙。'],
     ['👕 👟','get dressed','I get dressed and put on my shoes.','我穿好衣服和鞋子。'],
@@ -272,12 +283,32 @@ const art={
   '⚽ 🦶':'<circle cx="219" cy="119" r="28" fill="#fff" stroke="#536983" stroke-width="3"/><path d="M219 104l13 10-5 15h-17l-5-15z" fill="#536983"/><path d="M167 113l15-8m-13 21 16-5" stroke="#87aaca" stroke-width="4"/>',
   '🤝 ⚽':'<circle cx="221" cy="116" r="26" fill="#fff" stroke="#536983" stroke-width="3"/><path d="M221 102l13 10-5 15h-16l-5-15z" fill="#536983"/>'
 };
+// Original illustrations for the traditional tale, drawn as scalable scenes.
+function redHoodPicture(sceneNumber){
+  const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0h10v-41H-5z" fill="#95623f"/><path d="M0-89l-25 37h12l-20 26h66L13-52h12z" fill="#4b9b72"/><path d="M0-86l-19 31h14l-15 22h34z" fill="#67b586"/></g>`;
+  const child=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 11q-13 14-19 41h66q-7-28-20-41z" fill="#c83e43"/><path d="M-12 16l-12 33h47L12 16z" fill="#efbd77"/><path d="M-24-12q0-30 24-33 27 3 28 34l-9 21h-40z" fill="#e34d50"/><circle cy="-10" r="19" fill="#f2bd91"/><path d="M-19-15q8-20 23-17 14 3 17 19-16-9-25-12-6 9-15 10" fill="#704b36"/><circle cx="-7" cy="-9" r="2.4" fill="#45372f"/><circle cx="8" cy="-9" r="2.4" fill="#45372f"/><path d="M-6 1q7 6 13 0" stroke="#a45248" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M-19 26l-12 13m49-13 13 11" stroke="#f2bd91" stroke-width="7" stroke-linecap="round"/><path d="M-13 52v10m26-10v10" stroke="#63483c" stroke-width="9" stroke-linecap="round"/></g>`;
+  const adult=(x,y,s=1,kind='grandma')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-18 10q-14 13-17 45h70q-3-32-17-45z" fill="${kind==='ranger'?'#64885b':kind==='mum'?'#9270b0':'#8b85bb'}"/><circle cy="-12" r="21" fill="#eab78f"/><path d="M-21-13q-4-29 21-30 27 2 23 30-9-14-23-17-10 13-21 17" fill="${kind==='grandma'?'#d8d5dc':'#70513e'}"/><circle cx="-8" cy="-10" r="2.4" fill="#49382f"/><circle cx="8" cy="-10" r="2.4" fill="#49382f"/><path d="M-6 0q6 6 13 0" stroke="#a45248" stroke-width="2.5" fill="none"/>${kind==='grandma'?'<g fill="none" stroke="#705f70" stroke-width="2"><circle cx="-9" cy="-10" r="8"/><circle cx="9" cy="-10" r="8"/><path d="M-1-10h2"/></g>':''}${kind==='ranger'?'<path d="M-25-30q25-12 50 0l-6-12q-19-12-38 0z" fill="#526d45"/>':''}</g>`;
+  const basket=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-14 0q14-28 28 0" fill="none" stroke="#9c693d" stroke-width="4"/><path d="M-21 0h42l-6 21h-30z" fill="#c88b48" stroke="#9c693d" stroke-width="2"/><path d="M-15 7h30m-27 7h24" stroke="#9c693d" stroke-width="2"/><circle cx="-8" cy="-2" r="6" fill="#e65c4c"/><circle cx="6" cy="-3" r="6" fill="#e5b53e"/></g>`;
+  const wolf=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-25 20q-13 10-15 31h73q-2-20-18-31z" fill="#858da0"/><path d="M-26-10l-2-27 19 14q9-6 19 0l18-14-2 29 10 17-14 15h-44L-35 9z" fill="#929bad" stroke="#687286" stroke-width="2"/><path d="M-23-28l4 15 9-7m33-8-4 15-9-7" fill="#d4a1a1"/><path d="M-22 9q22-18 44 0L10 23h-20z" fill="#dbe0e6"/><circle cx="-12" cy="-5" r="3" fill="#394151"/><circle cx="12" cy="-5" r="3" fill="#394151"/><ellipse cy="8" rx="6" ry="4" fill="#394151"/></g>`;
+  const house=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-57-42h114v94H-57z" fill="#f4ce91" stroke="#ae8058" stroke-width="3"/><path d="M-69-41L0-91l69 50z" fill="#af6555"/><path d="M-16 52V-5q16-18 32 0v57z" fill="#936744"/><circle cx="9" cy="24" r="3" fill="#f9da79"/><rect x="-47" y="-15" width="24" height="26" rx="3" fill="#a5d8e7" stroke="#8e715b" stroke-width="3"/><path d="M-35-15v26m-12-13h24" stroke="#8e715b" stroke-width="2"/></g>`;
+  const sky='<rect width="320" height="175" fill="#dff2ff"/><circle cx="274" cy="25" r="15" fill="#ffe092"/><path d="M0 111q70-30 145 0t175-4v68H0z" fill="#bfe4ae"/>';
+  const room='<rect width="320" height="175" fill="#fae5c8"/><path d="M0 123h320v52H0z" fill="#d9ac7a"/><rect x="18" y="20" width="48" height="49" rx="4" fill="#a4d5ed" stroke="#b58b68" stroke-width="5"/><path d="M42 20v49M18 44h48" stroke="#b58b68" stroke-width="3"/>';
+  let scene='';
+  if(sceneNumber===1)scene=room+adult(102,76,1,'mum')+child(219,86,.85)+basket(164,108);
+  if(sceneNumber===2)scene=sky+tree(25,120,1.15)+tree(75,115,.8)+tree(263,119,1.1)+tree(307,130,.9)+'<path d="M95 175q45-46 91-61l24 1q-41 28-61 60z" fill="#edcc98"/>'+child(163,95,.78)+basket(189,115);
+  if(sceneNumber===3)scene=sky+tree(25,124,1)+tree(300,123,.9)+house(195,105)+wolf(104,102,.85);
+  if(sceneNumber===4)scene=sky+tree(24,124,.9)+house(227,104)+adult(201,91,.65,'grandma')+adult(267,91,.65,'ranger')+child(102,100,.8);
+  if(sceneNumber===5)scene=sky+tree(24,125,.9)+house(228,104)+adult(136,90,.9,'grandma')+child(96,108,.72)+wolf(289,122,.45);
+  return `<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${scene}</svg>`;
+}
 function picture(visual){
   const box=element('div','story-picture');
   box.setAttribute('role','img');
   const panel=stories.flatMap(story=>story.panels).find(p=>p[0]===visual);
   box.setAttribute('aria-label',panel ? panel[1] : visual);
-  if(art[visual]){
+  if(visual.startsWith('red-hood-')){
+    box.innerHTML=redHoodPicture(Number(visual.slice(-1)));
+  }else if(art[visual]){
     const garden=['🪴 💧','🍂 🧒','🐶 🥣','⚽ 🦶','🤝 ⚽'].includes(visual);
     const bg=garden ? '#d9f2cb' : '#f6dfc2';
     const svg='<svg viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="320" height="175" fill="#dff1ff"/><path d="M0 121h320v54H0z" fill="'+bg+'"/><g><path d="M75 100q-18 9-19 38h60q-2-30-21-38z" fill="#6d9ee5"/><path d="M66 115l-16 17m52-17 27 10" stroke="#d99569" stroke-width="10" stroke-linecap="round"/><circle cx="84" cy="72" r="29" fill="#e4a77b"/><path d="M55 70q-2-39 30-38 34 2 29 38-14-17-30-20-9 16-29 20" fill="#65463a"/><circle cx="75" cy="73" r="3" fill="#44372e"/><circle cx="95" cy="73" r="3" fill="#44372e"/><path d="M76 85q9 9 18 0" fill="none" stroke="#a2594e" stroke-width="3" stroke-linecap="round"/></g>'+art[visual]+'</svg>';
@@ -343,19 +374,68 @@ function addRecorder(parent){
   box.append(toggle,note,audio);parent.append(box);
 }
 function shuffled(){
-  const a=[0,1,2];
+  const a=stories[storyIndex].panels.map((_,i)=>i);
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   if(a.every((v,i)=>v===i))[a[0],a[1]]=[a[1],a[0]];
   return a;
 }
 function linkedLine(story,i){
-  const panel=story.panels[i],prefix=['First, ','Then, ','Finally, '][i],zhPrefix=['首先','然后','最后'][i];
-  const line=panel[2],lower=line.startsWith('I ')?line:line[0].toLowerCase()+line.slice(1);
+  const panel=story.panels[i];
+  const labels=story.panels.length===5 ? ['First','Next','Then','After that','Finally'] : ['First','Then','Finally'];
+  const zhLabels=story.panels.length===5 ? ['首先','接着','然后','之后','最后'] : ['首先','然后','最后'];
+  const prefix=labels[i]+', ',zhPrefix=zhLabels[i];
+  const line=panel[2],lower=/^(I |Red |Mum |Grandma )/.test(line)?line:line[0].toLowerCase()+line.slice(1);
   return [prefix+lower,zhPrefix+panel[3]];
 }
 function linkedStory(story){
   const lines=story.panels.map((_,i)=>linkedLine(story,i));
   return [lines.map(l=>l[0]).join(' '),lines.map(l=>l[1]).join('')];
+}
+function addFairyWordPractice(root,story,index){
+  const [line,meaning]=linkedLine(story,index);
+  const tokens=line.replace(/[,.!?]/g,'').split(/\s+/);
+  const bankOrder=tokens.map((_,i)=>i);
+  for(let i=bankOrder.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[bankOrder[i],bankOrder[j]]=[bankOrder[j],bankOrder[i]];
+  }
+  if(bankOrder.every((v,i)=>v===i))[bankOrder[0],bankOrder[1]]=[bankOrder[1],bankOrder[0]];
+  const placed=[];
+  const details=element('details','story-box');
+  details.append(element('summary','','🧩 Build this story sentence'));
+  const content=element('div','');
+  details.append(content);root.append(details);
+  function place(id){
+    if(id!==placed.length || placed.includes(id))return;
+    placed.push(id);draw();
+    if(placed.length===tokens.length){
+      const key='fairy-sentence-'+index;
+      if(!rewarded.has(key)){rewarded.add(key);awardStar()}
+      say(line,meaning);
+    }
+  }
+  function draw(){
+    content.replaceChildren(element('p','help','Tap or drag the words into order. Tap a placed word to undo.'));
+    const slots=element('div','word-slots'),bank=element('div','word-bank');
+    tokens.forEach((word,i)=>{
+      const slot=element('div','word-slot'+(i<placed.length?' filled':''));
+      slot.ondragover=e=>e.preventDefault();
+      slot.ondrop=e=>{e.preventDefault();const id=Number(e.dataTransfer.getData('text/plain'));if(id===i)place(id)};
+      if(i<placed.length)slot.append(button(word,()=>{placed.splice(i);draw()}));
+      else slot.textContent='·';
+      slots.append(slot);
+    });
+    bankOrder.filter(id=>!placed.includes(id)).forEach(id=>{
+      const tile=button(tokens[id],()=>{say(tokens[id],'');place(id)});
+      tile.draggable=true;
+      tile.ondragstart=e=>e.dataTransfer.setData('text/plain',String(id));
+      bank.append(tile);
+    });
+    content.append(slots,bank);
+    if(placed.length===tokens.length){
+      content.append(element('p','sentence-display',line),button('🔊 Hear the sentence',()=>say(line,meaning)));
+    }
+  }
+  draw();
 }
 function renderPicture(story,root){
   const panel=story.panels[panelIndex];
@@ -366,6 +446,17 @@ function renderPicture(story,root){
     ['What are they doing?','他们在做什么？',panel[2]],
     ['How might they feel?','他们可能有什么感受？',story.feeling]
   ];
+  if(story.fairy){
+    const prompts=[
+      ['What is in the basket?','篮子里有什么？'],
+      ['Where is Red walking?','小红帽走在哪里？'],
+      ['Who is at the door?','谁在门口？'],
+      ['Who helps Red?','谁来帮助小红帽？'],
+      ['How do Red and Grandma feel?','小红帽和奶奶感觉怎么样？']
+    ];
+    questions.push(prompts[panelIndex]);
+    if(panelIndex===3)questions.push(['Why does Red knock?','小红帽为什么敲门？']);
+  }
   const box=element('div','story-box');
   questions.forEach(([en,zh])=>box.append(button('🔊 '+en,()=>say(en,zh))));
   root.append(box);
@@ -383,6 +474,7 @@ function renderPicture(story,root){
   const next=button('▶',()=>{panelIndex++;revealed=false;render()});
   prev.disabled=panelIndex===0;next.disabled=panelIndex===story.panels.length-1;
   controls.append(prev,next);root.append(controls);
+  if(story.fairy)addFairyWordPractice(root,story,panelIndex);
 }
 function moveOrder(from,to){
   if(from===to || from<0 || to<0 || to>=order.length)return;
@@ -409,9 +501,10 @@ function renderOrder(story,root){
 }
 function renderTell(story,root){
   const grid=element('div','story-panels');
+  const labels=story.panels.length===5?['First','Next','Then','After that','Finally']:['First','Then','Finally'];
   story.panels.forEach((p,i)=>{
     const card=element('div','story-card');
-    card.append(element('div','progress',['First','Then','Finally'][i]),picture(p[0]));
+    card.append(element('div','progress',labels[i]),picture(p[0]));
     if(revealed){card.append(element('p','',linkedLine(story,i)[0]));addPhraseHint(card,p[1])}
     grid.append(card);
   });
@@ -420,7 +513,7 @@ function renderTell(story,root){
   addRecorder(root);
 }
 function renderNext(story,root){
-  root.append(picture(story.panels[2][0]),element('p','help','What could happen after this?'));
+  root.append(picture(story.panels[story.panels.length-1][0]),element('p','help','What could happen after this?'));
   story.next.forEach(([phrase,line,zh],i)=>{
     const p=phraseByText.get(phrase);
     root.append(button((p?.icon||'✨')+' '+phrase,()=>{
