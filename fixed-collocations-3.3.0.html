@@ -32,6 +32,11 @@
 .word-slot.filled{border:2px solid #80c9a5;background:#e6f7ec}
 .word-tile{touch-action:none;user-select:none;cursor:grab;margin:0;padding:10px 14px}
 .word-drag{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-50%);opacity:.92}
+.reading-cover{border:3px solid #9cb6ef;border-radius:20px;padding:14px;background:linear-gradient(145deg,#eaf1ff,#fff7df)}
+.reading-cover h3{font-size:clamp(1.5rem,6vw,2.3rem);color:#315dcc;margin:8px 0}
+.reading-text{font-size:clamp(1.45rem,5vw,2rem);line-height:1.8;text-align:left;padding:12px;background:#fff;border-radius:14px}
+.reading-word{display:inline-block;border:0;background:transparent;color:#24324a;font:inherit;padding:0 3px;border-radius:6px;cursor:pointer}
+.reading-word.active,.reading-word:focus-visible{background:#ffe49a;outline:2px solid #d99d22}
 .sentence-surprise{font-size:clamp(4rem,18vw,8rem);animation:pop-in .55s ease-out}
 .connection-pictures{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .connection-pictures .story-picture{min-height:90px;margin:5px 0}
@@ -66,6 +71,7 @@
 <nav class="story-modes" aria-label="Practice activities">
   <button class="button" data-mode="phrases" aria-pressed="true">🧩 Phrases</button>
   <button class="button secondary" data-mode="picture" aria-pressed="false">🖼️ Picture Talk</button>
+  <button class="button secondary" data-mode="read" aria-pressed="false">📖 Read a Book</button>
   <button class="button secondary" data-mode="order" aria-pressed="false">🃏 Story Order</button>
   <button class="button secondary" data-mode="tell" aria-pressed="false">🎤 Tell the Story</button>
   <button class="button secondary" data-mode="next" aria-pressed="false">🎭 What Happens Next?</button>
@@ -235,6 +241,7 @@ const stories=[
 ];
 const modes={
   picture:['Picture Talk','Look at one picture. Talk about who, where, what and feelings.'],
+  read:['Read a Book','Explore the cover, follow the words and retell the story.'],
   order:['Story Order','Put the pictures in story order. Drag them or use the arrow buttons.'],
   tell:['Tell the Story','Look at the pictures and tell the story in your own words. Use the phrases if you need a hint.'],
   next:['What Happens Next?','Choose a possible ending. Both ideas can make a story.'],
@@ -264,6 +271,7 @@ connections.forEach(item=>{
   }
 });
 let mode='phrases',storyIndex=0,panelIndex=0,order=[],revealed=false,chosenNext=null;
+let readingPage=0,readingStarted=false;
 let recorder=null,stream=null,recordUrl=null,recordSession=0,speechSession=0;
 const rewarded=new Set();
 function element(tag,cls,text){
@@ -649,6 +657,81 @@ function renderTell(story,root){
   root.append(button('🔊 Hear the story',()=>say(...linkedStory(story))));
   addRecorder(root);
 }
+function readPageAloud(line,wordButtons){
+  silence();
+  if(!window.speechSynthesis){return}
+  const session=speechSession;
+  const utterance=new SpeechSynthesisUtterance(line);
+  utterance.lang='en-AU';utterance.rate=.76;utterance.volume=.78;
+  const voices=speechSynthesis.getVoices();
+  utterance.voice=voices.find(v=>v.lang.toLowerCase()==='en-au')
+    || voices.find(v=>v.lang.toLowerCase()==='en-gb')
+    || voices.find(v=>v.lang.toLowerCase().startsWith('en')) || null;
+  const clear=()=>wordButtons.forEach(b=>b.classList.remove('active'));
+  utterance.onboundary=e=>{
+    if(session!==speechSession)return;
+    const index=wordButtons.findIndex(b=>e.charIndex>=Number(b.dataset.start) && e.charIndex<Number(b.dataset.end));
+    if(index>=0){clear();wordButtons[index].classList.add('active')}
+  };
+  utterance.onend=clear;utterance.onerror=clear;
+  clear();speechSynthesis.speak(utterance);
+}
+function renderReadBook(story,root){
+  const count=story.panels.length;
+  if(readingPage===0){
+    const cover=element('div','reading-cover');
+    cover.append(element('p','progress','📚 Practice picture book'),element('h3','',story.title),picture(story.panels[0][0]));
+    cover.append(element('p','help','Look at the title and the picture on the front cover.'));
+    cover.append(button('🔊 Read the title',()=>say(story.title.split(' · ')[0],story.title.split(' · ')[1]||'')));
+    root.append(cover);
+    const questions=element('div','story-box');
+    questions.append(element('h3','','🔎 Before we read'),element('p','','What do you notice? What do you think this book is about?'));
+    questions.append(button('🔊 Hear the questions',()=>say('What do you notice? What do you think this book is about?','你发现了什么？你觉得这本书讲什么？')));
+    root.append(questions,button('Open the book ➜',()=>{readingPage=1;render()},'button'));
+    return;
+  }
+  if(readingPage>count){
+    const box=element('div','story-box');
+    box.append(element('h3','','📕 Back cover · The end'),element('p','','Close the book. Tell the story in your own words.'));
+    box.append(button('🔊 Hear the prompt',()=>say('Who was in the story? What happened first, next and last?','故事里有谁？开始、接着和最后发生了什么？')));
+    const grid=element('div','story-panels');
+    story.panels.forEach(p=>grid.append(picture(p[0])));
+    box.append(grid,button('🔊 Hear the whole story',()=>say(...linkedStory(story))));
+    const key='read-book-'+storyIndex;
+    const finish=button('⭐ I finished reading!',()=>{
+      if(!rewarded.has(key)){rewarded.add(key);awardStar()}
+      finish.disabled=true;$('storyStatus').textContent='Lovely reading!';
+    },'button');
+    finish.disabled=rewarded.has(key);
+    root.append(box,button('◀ Back to the last page',()=>{readingPage=count;render()}),finish);
+    return;
+  }
+  const panel=story.panels[readingPage-1],line=panel[2],meaning=panel[3];
+  root.append(element('p','progress','📖 Page '+readingPage+' of '+count),picture(panel[0]));
+  const box=element('div','story-box');
+  box.append(element('p','help','Start on the left. Follow the words to the right. Tap a word to hear it.'));
+  const text=element('div','reading-text'),wordButtons=[];
+  for(const match of line.matchAll(/\S+/g)){
+    const word=match[0],b=button(word,()=>{
+      wordButtons.forEach(item=>item.classList.remove('active'));b.classList.add('active');
+      say(word,'');
+    },'reading-word');
+    b.dataset.start=String(match.index);b.dataset.end=String(match.index+word.length);
+    wordButtons.push(b);text.append(b,document.createTextNode(' '));
+  }
+  box.append(text,button('🔊 Read with me',()=>readPageAloud(line,wordButtons)));
+  box.append(button('🌏 Hear the meaning',()=>{silence();speak(meaning,'zh-CN')}));
+  root.append(box);
+  const tip=element('div','story-box');
+  tip.append(element('h3','','🔎 Look at the print'));
+  const prompt=readingPage===1 ? 'Which letter starts the sentence?' : 'Where is the full stop?';
+  tip.append(element('p','',prompt),button('🔊 Hear the question',()=>say(prompt,readingPage===1?'句子从哪个字母开始？':'句号在哪里？')));
+  root.append(tip);
+  const controls=element('div','story-actions');
+  controls.append(button('◀ Previous page',()=>{readingPage--;render()}),
+    button(readingPage===count?'Back cover ➜':'Next page ➜',()=>{readingPage++;render()},'button'));
+  root.append(controls);
+}
 function renderNext(story,root){
   root.append(picture(story.panels[story.panels.length-1][0]),element('p','help','What could happen after this?'));
   story.next.forEach(([phrase,line,zh],i)=>{
@@ -895,12 +978,13 @@ function render(){
   $('storyTitle').textContent=modes[mode][0];
   $('storyHelp').textContent=modes[mode][1];
   $('storyChoice').parentElement.hidden=mode==='sentence' || mode==='connect';
-  $('storyReward').hidden=mode==='order' || mode==='next' || mode==='sentence' || mode==='connect';
+  $('storyReward').hidden=mode==='order' || mode==='next' || mode==='sentence' || mode==='connect' || mode==='read';
   $('storyReward').disabled=rewarded.has(rewardKey());
   $('storyReward').textContent=mode==='sentence'?'✨ I made a sentence!':'✨ I told the story!';
   $('storyNext').hidden=mode==='sentence';
-  $('storyNext').textContent=mode==='connect'?'Next connection ➜':'Next story ➜';
+  $('storyNext').textContent=mode==='connect'?'Next connection ➜':mode==='read'?'Next book ➜':'Next story ➜';
   if(mode==='picture')renderPicture(story,root);
+  if(mode==='read')renderReadBook(story,root);
   if(mode==='order')renderOrder(story,root);
   if(mode==='tell')renderTell(story,root);
   if(mode==='next')renderNext(story,root);
@@ -913,6 +997,13 @@ function selectMode(value){
   $('phrasePractice').hidden=mode!=='phrases';
   $('storyPractice').hidden=mode==='phrases';
   if(mode==='phrases')return;
+  if(mode==='read' && !readingStarted){
+    storyIndex=stories.findIndex(story=>story.title==='A morning at kindy');
+    if(storyIndex<0)storyIndex=0;
+    $('storyChoice').value=String(storyIndex);
+    readingStarted=true;
+  }
+  readingPage=0;
   if(mode==='sentence')sentenceStep='choose';
   panelIndex=0;revealed=false;chosenNext=null;order=shuffled();
   render();
@@ -922,7 +1013,7 @@ stories.forEach((story,i)=>{
 });
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
 $('storyChoice').onchange=()=>{
-  storyIndex=Number($('storyChoice').value);panelIndex=0;revealed=false;chosenNext=null;order=shuffled();render();
+  storyIndex=Number($('storyChoice').value);readingPage=0;panelIndex=0;revealed=false;chosenNext=null;order=shuffled();render();
 };
 $('storyNext').onclick=()=>{
   if(mode==='connect'){
@@ -931,7 +1022,7 @@ $('storyNext').onclick=()=>{
     connectionAnswer=null;render();return;
   }
   storyIndex=(storyIndex+1)%stories.length;$('storyChoice').value=String(storyIndex);
-  panelIndex=0;revealed=false;chosenNext=null;order=shuffled();render();
+  readingPage=0;panelIndex=0;revealed=false;chosenNext=null;order=shuffled();render();
 };
 $('storyReward').onclick=reward;
 window.addEventListener('pagehide',stopRecording);
