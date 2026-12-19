@@ -8,6 +8,7 @@
 </style>
 <link rel="stylesheet" href="./english-scenes.css">
 <script src="./english-scenes.js" defer></script>
+<script src="./garden-voices.js"></script>
 </head>
 <body class="english-scenes">
 <div class="practice-wrap">
@@ -41,6 +42,7 @@
     </div>
   </main>
   <footer class="practice-footer">
+    <div data-garden-voices></div>
     <nav class="language-links" aria-label="Practice home"><a href="/" lang="zh-Hans">← 返回练习首页</a></nav>
     <p class="credits">Phonics sounds: <a href="https://phonicademy.com" target="_blank" rel="noopener">Phonicademy (phonicademy.com)</a></p>
   </footer>
@@ -116,7 +118,10 @@ try{stars=Number(localStorage.getItem('soundSpellSingV2Stars'))||0}catch(_){}
 function updateScore(){$('starCount').textContent=`⭐ ${stars} ${stars===1?'star':'stars'}`;$('streakCount').textContent=`🔥 ${streak} ${streak===1?'scene':'scenes'} in a row`}
 function celebrate(){const layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');const bits=['⭐','✨','🎉','💛','🌈'];for(let i=0;i<28;i++){const bit=document.createElement('span');bit.className='confetti-piece';bit.textContent=bits[Math.floor(Math.random()*bits.length)];bit.style.left=`${Math.random()*100}%`;bit.style.animationDelay=`${Math.random()*.35}s`;layer.append(bit)}document.body.append(layer);setTimeout(()=>layer.remove(),2300)}
 function awardStar(){stars++;streak++;try{localStorage.setItem('soundSpellSingV2Stars',String(stars))}catch(_){}updateScore();celebrate()}
-function speak(text,language){if(!('speechSynthesis'in window))return Promise.resolve();return new Promise(resolve=>{const u=new SpeechSynthesisUtterance(text);u.lang=language;u.rate=language.startsWith('zh') ? 0.88 : 0.82;u.volume=.78;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-au')):null)||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-gb')):null)||voices.find(v=>v.lang.toLowerCase().startsWith(language.split('-')[0]));if(voice)u.voice=voice;let done=false;const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};const timer=setTimeout(finish,9000);u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)})}
+function preferredVoice(voices, language) {
+  return window.gardenVoice?.(voices, language);
+}
+function speak(text,language){if(!('speechSynthesis'in window))return Promise.resolve();return new Promise(resolve=>{const u=new SpeechSynthesisUtterance(text);u.lang=language;u.rate=language.startsWith('zh') ? 0.88 : 0.82;u.volume=.78;const voices=speechSynthesis.getVoices();const voice=preferredVoice(voices,language)||voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-au')):null)||(language==='en-AU'?voices.find(v=>v.lang.toLowerCase().startsWith('en-gb')):null)||voices.find(v=>v.lang.toLowerCase().startsWith(language.split('-')[0]));if(voice){u.voice=voice;u.lang=voice.lang;}let done=false;const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};const timer=setTimeout(finish,9000);u.onend=finish;u.onerror=finish;speechSynthesis.speak(u)})}
 async function speakExchange(x){window.speechSynthesis?.cancel();await speak(x.prompt,'en-AU');await speak(x.promptMeaning,'zh-CN');if(x.reply){await speak(x.reply,'en-AU');await speak(x.replyMeaning,'zh-CN')}}
 function render(){
  const scene=scenes[sceneIndex],x=followUp || scene.steps[stepIndex];

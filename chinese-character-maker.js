@@ -157,7 +157,8 @@ function readSentence(sentence, repeat = false) {
   stopSpeech();
   if (!synthesis || typeof SpeechSynthesisUtterance !== 'function') return;
   const run = speechRun;
-  const voice = synthesis.getVoices().find(item => /^(zh[-_]cn|cmn)/i.test(item.lang));
+  const lessonVoices = synthesis.getVoices();
+  const voice = window.gardenVoice?.(lessonVoices, 'zh-CN', true) || lessonVoices.find(item => /^(zh[-_]cn|cmn)/i.test(item.lang));
   function play() {
     if (run !== speechRun) return;
     const speech = new SpeechSynthesisUtterance(sentence);

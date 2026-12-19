@@ -32,7 +32,8 @@ function speakVocabulary(text, message = feedback) {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'zh-CN';
   utterance.rate = .78;
-  const voice = speechSynthesis.getVoices().find(v => /^(zh[-_]cn|cmn)/i.test(v.lang));
+  const lessonVoices = speechSynthesis.getVoices();
+  const voice = window.gardenVoice?.(lessonVoices, 'zh-CN', true) || lessonVoices.find(v => /^(zh[-_]cn|cmn)/i.test(v.lang));
   if (voice) utterance.voice = voice;
   utterance.onerror = event => {
     if (!['interrupted', 'canceled'].includes(event.error)) message.textContent = '请检查设备的普通话语音设置。';

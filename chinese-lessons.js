@@ -782,7 +782,7 @@ function speak(message) {
   speech.lang = 'zh-CN';
   speech.rate = 0.82;
   const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find(voice => /^(zh[-_]CN|cmn)/i.test(voice.lang));
+  const voice = window.gardenVoice?.(voices, 'zh-CN', true) || voices.find(voice => /^(zh[-_]CN|cmn)/i.test(voice.lang));
   if (voice) speech.voice = voice;
   speech.onerror = event => {
     if (!['interrupted', 'canceled'].includes(event.error)) report('朗读暂时无法播放，请检查设备的普通话语音设置。', true);
