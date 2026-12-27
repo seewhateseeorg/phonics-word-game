@@ -727,6 +727,38 @@ function start() {
   el('exercise-panel').classList.toggle('pinyin-blend', Boolean(question.pinyinBlend));
   el('exercise-panel').classList.toggle('flag-game', Boolean(question.flagGame));
   el('mode-title').textContent = lessons[mode].title;
+  const preview = el('part-preview');
+  if (preview) {
+    const showPreview = mode === 0;
+    preview.hidden = !showPreview;
+    el('practice-content').hidden = showPreview;
+    if (showPreview) {
+      const pictures = {木:'🌳',日:'☀️',月:'🌙',小:'🐜',大:'🐘',亻:'🧍',人:'🚶',囗:'🖼️',口:'👄',门:'🚪',氵:'💧',青:'🟩',讠:'💬',艹:'🌱',田:'🌾'};
+      const names = {日:'日字旁',木:question.answer === '林' ? '木字旁' : '木字'};
+      el('part-preview-cards').replaceChildren(...[...new Set(question.parts)].map(part => {
+        const name = names[part] || partNames[part] || part;
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'choice part-preview-card';
+        const glyph = document.createElement('strong');
+        glyph.textContent = part;
+        const caption = document.createElement('span');
+        caption.textContent = (pictures[part] || '🧩') + ' ' + name + ' 🔊';
+        control.append(glyph, caption);
+        control.setAttribute('aria-label', '听' + name);
+        control.addEventListener('click', () => speak(part === '木'
+          ? (question.answer === '林' ? '这是木，像一棵树。放在左边的时候，可以叫木字旁。' : '这是木，像一棵树。')
+          : name + '。'));
+        return control;
+      }));
+      el('part-preview-start').onclick = () => {
+        window.speechSynthesis?.cancel();
+        preview.hidden = true;
+        el('practice-content').hidden = false;
+        el('choices').querySelector('button')?.focus();
+      };
+    }
+  }
   el('exercise-panel').classList.toggle('open-dialogue', Boolean(question.openDialogue));
   updateQuestionPicker();
   el('context').textContent = question.context;
