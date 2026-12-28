@@ -42,6 +42,14 @@
 <script src="./chinese-vocabulary-data.js?v=family-309" defer></script>
 <script src="./chinese-lessons.js?v=part-preview-1" defer></script>
 <script src="./garden-voices.js"></script>
+<style id="story-island-style">
+#island-entry,.island-more {text-decoration:none;color:#254936}
+#island-entry {background:#edf4dc;border-color:#afc594}
+#island-entry img {border-radius:10px;flex:none}
+.island-more {display:inline-flex;align-items:center;gap:7px;margin:6px 0;background:#edf4dc;font-weight:700}
+#open-story[hidden]+.island-more {display:none}
+#island-entry:hover,.island-more:hover {background:#deefc2}
+</style>
 </head>
 <body data-area="older">
 <div class="ding-pattern" aria-hidden="true"></div>
@@ -49,7 +57,7 @@
   <header><a href="/">← 返回练习首页</a><span class="score" id="score">★ 0 颗星</span></header>
   <main>
     <section class="hero ding-hero">
-      <div><h1>大宝宝学习区</h1><p>日常对话 · 成语故事 · 古诗接句</p></div>
+      <div><h1>大宝宝学习区</h1><p>日常对话 · 成语故事 · 故事岛 · 古诗接句</p></div>
       <img src="./ding-art/bronze-ding.png" alt="带两个立耳和三条腿的青铜鼎插画">
     </section>
     <details class="ding-forms">
@@ -67,7 +75,7 @@
     </nav>
     <a class="vocab-entry" href="./chinese-vocabulary.html"><span aria-hidden="true">📚</span> 日常词库 <small id="vocab-entry-count"></small> <span aria-hidden="true">→</span></a>
     <div class="layout">
-      <nav id="modes" aria-label="选择练习"></nav>
+      <nav id="modes" aria-label="选择练习"><a id="island-entry" class="mode" href="./story-island.html"><img src="./island-32.png" alt="" width="36" height="36"><span class="mode-copy"><span>故事岛 · 走迷宫</span><small class="mode-count">16 个故事 · 48 页</small></span></a></nav>
       <section class="panel" id="exercise-panel" aria-labelledby="mode-title">
         <nav class="activity-switch" id="dialogue-activities" aria-label="对话练习方式" hidden></nav>
         <nav class="activity-switch" id="poem-activities" aria-label="古诗练习方式" hidden></nav>
@@ -94,7 +102,8 @@
               <div class="choices" id="choices" aria-label="选项"></div>
               <p class="status" id="status" role="status"><span id="status-icon" aria-hidden="true" hidden></span><span id="status-text"></span></p>
               <button class="pill" id="open-story" hidden>📖 听成语故事</button>
-              <section class="story" id="story" aria-label="成语故事" hidden>
+              <a class="pill island-more" href="./story-island.html"><img src="./island-32.png" width="24" height="24" alt="">去故事岛走迷宫 →</a>
+<section class="story" id="story" aria-label="成语故事" hidden>
                 <div class="story-art" id="story-art" aria-hidden="true"></div>
                 <p id="story-line" aria-live="polite"></p><div class="choices" id="story-choices" hidden></div>
                 <div class="actions"><button class="pill" id="story-listen">♫ 听这一幕</button><button class="pill" id="story-next">下一幕 →</button></div>
