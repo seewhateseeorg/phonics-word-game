@@ -144,16 +144,37 @@ body.drawing canvas{background:#fffdf5}
 .homeLink{display:flex;align-items:center;justify-content:center;border-radius:26px;min-height:44px;padding:0 14px;font-size:16px;background:#f9fff3;color:#1f432e;text-decoration:none;white-space:nowrap}
 #pages:not([hidden]) ~ #mapTools .homeLink{display:none}
 @media(max-width:650px){#mapTools{gap:4px}#library #voiceShelf{max-width:96px}#mapTools a,#library #close{font-size:14px;padding:0 9px}#library #atlas{font-size:14px;padding:0 8px}}
+/* Optional night exploration and the original Red Lightning race track. */
+#fog[aria-pressed=true]{background:#25394b;color:#fff4b8}
+#lampPick{background:#ffe1a0;color:#563c16}
+#albumOpen,#albumShelf{background:#fff9e9;color:#3b5438}
+#album{width:min(660px,94vw);max-height:88dvh;overflow:auto;text-align:left;padding:22px}
+#album h2{margin:0 0 14px}#albumEntries{display:grid;gap:10px}#albumEntries article{background:#fffdf5;border:1px solid #dddfc6;border-radius:15px;padding:14px;line-height:1.55}
+#albumEntries article h3{margin:0 0 6px;font-size:18px}#albumEntries article p{margin:0;font-weight:500}#albumEntries article small{color:#806331}#albumClose{display:block;margin:16px 0 0 auto}
+#library #albumShelf{font-size:15px;height:44px;white-space:nowrap}
+#library #lessons.single{grid-template-columns: minmax(0,min(460px,100%));justify-content:center}
+@media(max-width:650px){#mapTools{flex-wrap:wrap;justify-content:flex-end}#library #albumShelf{font-size:14px;padding:0 9px}#zones button{min-height:42px}}
+#traveller .race-car{display:block;position:relative;width:1.35em;height:.88em;transform:rotate(var(--heading,0deg));transition:transform .13s ease-out;filter:drop-shadow(0 .05em .035em #17151e85)}
+.race-car:before{content:'';position:absolute;inset:0 auto 0 12%;width:22%;background:#242329;border-radius:.07em;box-shadow:.8em 0 #242329}
+.race-car .race-body{position:absolute;inset:11% 2%;border-radius:28% 45% 45% 28%;background:linear-gradient(#ff7163 0%,#e83e35 32%,#b31e27 85%);border:.035em solid #8b1825;box-shadow:inset 0 .055em #ffab82,inset 0 -.04em #991e24}
+.race-car .race-glass{position:absolute;left:51%;top:19%;width:19%;height:62%;border-radius:28%;background:#293f4e;border:.035em solid #ffd7a3;transform:skewX(-9deg)}
+.race-car .race-flash{position:absolute;left:11%;top:24%;width:38%;height:55%;background:#ffdc60;clip-path:polygon(0 0,100% 0,67% 42%,91% 42%,12% 100%,36% 48%,8% 48%)}
+.race-car .race-lights{position:absolute;right:7%;top:19%;width:9%;height:17%;border-radius:50%;background:#fff5bb;box-shadow:0 .41em #fff5bb}
+#celebration{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}#celebration i{position:absolute;left:var(--x);top:0;width:10px;height:16px;border-radius:3px;background:var(--paint);animation:race-confetti 1.55s var(--delay) both cubic-bezier(.14,.55,.44,1)}
+@keyframes race-confetti{0%{transform:translateY(-18px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(var(--drift),360px) rotate(440deg);opacity:0}}
+#result.racing #resultHero{animation:race-finish .55s ease-out both}@keyframes race-finish{0%{transform:scale(.6) translateX(-40px)}75%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#celebration i,#result.racing #resultHero{animation:none}#celebration{display:none}.race-car{transition:none!important}}
 </style>
-<header><button id="shelf">⛰ 故事岛</button><strong id="bookTitle"></strong><button id="voiceOpen">音色</button><button id="listen" aria-label="再听一遍">🔊 再听一遍</button><nav id="levels"><button>简单</button><button>中等</button><button>复杂</button><button>困难</button><button>超难</button></nav><button class="gold" id="fresh">↻ 换一张</button><button id="mode">✎ 编辑</button></header>
+<header><button id="shelf">⛰ 故事岛</button><strong id="bookTitle"></strong><button id="voiceOpen">音色</button><button id="listen" aria-label="再听一遍">🔊 再听一遍</button><nav id="levels"><button>简单</button><button>中等</button><button>复杂</button><button>困难</button><button>超难</button></nav><button class="gold" id="fresh">↻ 换一张</button><button id="fog" aria-pressed="false" title="开启迷雾或恢复明亮地图">🌙 迷雾</button><button id="albumOpen">📖 画册</button><button id="mode">✎ 编辑</button></header>
 <div id="speechNote" role="status" hidden></div><main><canvas aria-label="苔藓岛迷宫画布"></canvas></main>
-<footer><div id="bag" aria-live="polite"></div><span id="hint">点一点，或沿着小路拖动，帮小兔找到胡萝卜</span><nav id="tools" hidden><button id="blank">空白</button><button data-tool="pen">✎ 画笔</button><button data-tool="wall">筑墙</button><button data-tool="item">🎒 道具</button><button data-tool="erase">擦画</button><button data-tool="open">擦墙</button><button data-color="#d96149" aria-label="红色"></button><button data-color="#3582ac" aria-label="蓝色"></button><button data-color="#e6a629" aria-label="黄色"></button><button id="undo" aria-label="撤销">↶</button><button id="redo" aria-label="重做">↷</button></nav></footer>
-<dialog id="result"><div style="font-size:54px">🐰 🥕</div><p id="loot" hidden></p><h2></h2><button id="back">返回编辑</button> <button class="gold" id="again">换一张</button><button id="next" class="on">下一页</button></dialog>
+<footer><div id="bag" aria-live="polite"></div><button id="lampPick" hidden>🏮 拾起灯笼</button><span id="hint">点一点，或沿着小路拖动，帮小兔找到胡萝卜</span><nav id="tools" hidden><button id="blank">空白</button><button data-tool="pen">✎ 画笔</button><button data-tool="wall">筑墙</button><button data-tool="item">🎒 道具</button><button data-tool="erase">擦画</button><button data-tool="open">擦墙</button><button data-color="#d96149" aria-label="红色"></button><button data-color="#3582ac" aria-label="蓝色"></button><button data-color="#e6a629" aria-label="黄色"></button><button id="undo" aria-label="撤销">↶</button><button id="redo" aria-label="重做">↷</button></nav></footer>
+<dialog id="result"><div id="resultHero" style="font-size:54px">🐰 🥕</div><div id="celebration" aria-hidden="true" hidden></div><p id="loot" hidden></p><h2></h2><button id="back">返回编辑</button> <button class="gold" id="again">换一张</button><button id="next" class="on">下一页</button></dialog>
 <dialog id="library"><div id="sky"><img alt="" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261106_031618_8ce6dca1-972d-429d-8d13-bf0691c37848.png&w=2400&q=88"><div class="mist"></div><div class="name">我的故事世界</div><img class="front" alt="" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261106_031657_baaa3380-5ece-482a-a623-a1838fd7653c.png&w=2400&q=90"><div class="mark" tabindex="-1" autofocus><svg viewBox="0 0 32 32"><path fill="#10291a" d="M16 2l12 7v14l-12 7-12-7V9z"/><path fill="#c6f35c" d="M16 8c-4 4-5 9-1 16 1-5 4-9 8-11-3 0-5 1-7 3 0-3 0-5 0-8z"/></svg>故事岛</div><div id="zones" aria-label="岛上地点"></div>
 <span class="tag">点一点，飞进故事里</span></div>
 <div id="trip" hidden><video muted playsinline preload="none" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261106_025717_906b686d-9a9a-4dea-bab4-ae2454f8390e.mp4"></video><strong></strong><button>跳过 ›</button></div><div id="pages" hidden><button id="atlas">‹ 全岛地图</button><div id="regionName"></div>
-<article id="lessons"></article><p id="source"></p></div><div id="mapTools"><a class="homeLink" href="./chinese-growth-5.0.2.html#island-entry">‹ 学习区</a><button id="voiceShelf">更换音色</button><button id="close">继续迷宫</button></div></dialog>
-<div id="traveller" hidden></div>
+<article id="lessons"></article><p id="source"></p></div><div id="mapTools"><a class="homeLink" href="./chinese-growth-5.0.2.html#island-entry">‹ 学习区</a><button id="albumShelf">📖 画册</button><button id="voiceShelf">更换音色</button><button id="close">继续迷宫</button></div></dialog>
+<div id="traveller" hidden aria-hidden="true"></div>
+<dialog id="album" aria-labelledby="albumTitle"><h2 id="albumTitle">我的故事画册</h2><div id="albumEntries"></div><button id="albumClose" class="gold">合上画册</button></dialog>
 <dialog id="voicePanel" aria-labelledby="voiceTitle">
 <h2 id="voiceTitle">谁来讲故事？</h2>
 <select id="voiceChoice" aria-label="中文朗读音色"></select>
@@ -164,6 +185,7 @@ body.drawing canvas{background:#fffdf5}
 'use strict'
 const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),box=$('main'),modal=$('dialog')
 let d,player=0,edit=false,tool='pen',color='#d96149',past=[],future=[],gesture=null
+let fog=false,lantern=false,carAngle=0,saveTimer,restoreReady=false
 const stories=[
  {title:'小兔的野餐会',intro:'野餐要开始啦！小兔想带一根大萝卜。我们一起去拔萝卜吧！',hero:'🐰',tint:'#eef4dc',wall:'#527a66',pages:[
  ['🥕','野餐要开始啦！陪小兔去拔胡萝卜。','嘿哟！大萝卜拔出来了，小兔却抱不动。'],
@@ -234,13 +256,20 @@ lesson(3,'金色的草地','🧒🏻',[
  ['🌱','清早，窗外的草地绿油油的。去看看蒲公英醒了没有。','花瓣还合着，像一只只握紧的小拳头。黄色的花瓣藏起来了。'],
  ['☀️','中午了，太阳暖洋洋的。再去草地上看一看吧！','蒲公英张开了金黄的花瓣。整片草地像铺了一层金子！'],
  ['🌇','太阳快下山了。猜猜看，草地现在是什么颜色？','又变绿啦！蒲公英把花瓣收了起来，就像一只只小手，轻轻合上了。']])
+// A new, original racing adventure; previous story order and titles are untouched.
+stories.push({title:'红色闪电赛车',race:true,hero:'🏎️',tint:'#ebe9e0',wall:'#9e302f',
+ intro:'红色闪电准备出发啦！沿着赛道找到轮胎、燃油和扳手，再开到终点。',
+ pages:[['🏁','收齐轮胎、燃油和扳手，再开到方格旗终点。','冲过终点啦！红色闪电把三件装备都带到了维修站。呜——我们一起庆祝吧！']]})
 let story=stories[0],chapter=0
 const library=$('#library'),page=()=>story.pages[chapter]
 function theme(){
  document.body.style.setProperty('--forest',story.wall)
  document.body.style.backgroundColor=story.tint
  $('#bookTitle').textContent=story.title
- $('#hint').innerHTML='<b>第 '+(chapter+1)+' 页</b>'+page()[1]+''
+ $('#hint').replaceChildren();const label=document.createElement('b');label.textContent='第 '+(chapter+1)+' 页';$('#hint').append(label,(!edit&&fog&&!lantern?'先在起点拾起灯笼，再出发。':(!edit&&fog?'灯笼只照亮周围两格。 ':'')+page()[1]))
+ $('#fog').setAttribute('aria-pressed',String(fog));$('#fog').textContent=fog?'🏮 迷雾：开':'🌙 迷雾：关';$('#fog').disabled=edit
+ $('#lampPick').hidden=edit||!fog||lantern
+ document.body.classList.toggle('racing',!!story.race)
 }
 const listen=$('#listen'),note=$('#speechNote')
 let spoken=null,noteTimer,watchdog
@@ -349,8 +378,11 @@ listen.onclick=()=>spoken?silence():narrate()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
 function begin(book){
  if(animateUI)library.scrollTop=0
+ const switchingRace=!!story.race||!!book.race
  story=book;chapter=0;gesture=null;player=0;library.close()
- if(!edit)reset(d.w);else refresh()
+ if(switchingRace)edit=false
+ if(!edit)reset(d.w);else{restart();refresh()}
+ if(switchingRace){past=[];future=[];refresh()}
  narrate()
 }
 const animateUI=typeof window.matchMedia==='function'
@@ -358,7 +390,7 @@ const motion=()=>animateUI&&!window.matchMedia('(prefers-reduced-motion: reduce)
 const trip=$('#trip'),film=$('#trip video')
 const regions=[
  ['嫩芽林','一年级','🌱',35,38],['水滴湾','二年级','💧',57,31],['蒲公英坡','三年级','🌼',68,50],
- ['云上神话','中国神话','🌙',46,54],['动物小径','动物冒险','🐾',58,69]
+ ['云上神话','中国神话','🌙',46,54],['动物小径','动物冒险','🐾',38,72],['闪电赛道','原创赛车','🏁',76,76]
 ]
 let flightTimer,flown=false,serial=0,hasPlayed=false
 const skyMap=$('#sky'),pages=$('#pages')
@@ -382,13 +414,13 @@ function openMap(){overview();library.showModal()
 }
 function explore(i){
  const zone=regions[i],run=++serial
- const books=stories.filter(b=>b.grade===i+1||(!b.grade&&i===(b.myth?3:4)))
+ const books=stories.filter(b=>b.race?i===5:b.grade===i+1||(!b.grade&&i===(b.myth?3:4)))
  $('#regionName').textContent=zone[0]
- $('#source').textContent=['一年级下册 · 课文故事改编','二年级上册 · 课文故事改编','三年级上册 · 课文故事改编','中国神话','动物冒险'][i]
+ $('#source').textContent=['一年级下册 · 课文故事改编','二年级上册 · 课文故事改编','三年级上册 · 课文故事改编','中国神话','动物冒险','原创赛车冒险'][i]
  const list=$('#lessons');list.replaceChildren()
- list.style.setProperty('--count',books.length)
+ list.style.setProperty('--count',books.length);list.classList.toggle('single',books.length===1)
  for(const book of books)card(book,list)
- pages.style.setProperty('--area',[4,94,25,11,100][i]+'%')
+ pages.style.setProperty('--area',[4,94,25,11,100,70][i]+'%')
  skyMap.style.transformOrigin=zone[3]+'% '+zone[4]+'%'
  $('#mapTools').hidden=true
  trip.hidden=false;$('#trip strong').textContent=zone[0]
@@ -448,18 +480,19 @@ const treasures={
  '树和喜鹊':['🍃','🪶','🌿'],'小猴子下山':['🌽','🍑','🍉'],
  '小蝌蚪找妈妈':['🫧','🍃','🪷'],'曹冲称象':['🪨','🪨','🪨'],
  '玲玲的画':['✏️','🎨','🖍️'],'司马光':['🍃','🪨','💧'],
- '一块奶酪':['🌾','🍞','🧀'],'金色的草地':['🌱','🌼','🍃']
+ '一块奶酪':['🌾','🍞','🧀'],'金色的草地':['🌱','🌼','🍃'], '红色闪电赛车':['🛞','⛽','🔧']
 }
 const collected=new Set()
 function icon(slot){const set=treasures[story.title];return set[slot%set.length]}
 function bag(last){
  const el=$('#bag')
- el.hidden=edit||!d.items.length
- el.innerHTML='🎒'+d.items.map((cell,i)=>'<i class="'+(collected.has(cell)?cell===last?'new':'':'waiting')+'">'+icon(i)+'</i>').join('')
+ el.hidden=edit||(!d.items.length&&!fog)
+ el.innerHTML='🎒'+(fog?'<i title="灯笼" class="'+(lantern?'':'waiting')+'">🏮</i>':'')+d.items.map((cell,i)=>'<i class="'+(collected.has(cell)?cell===last?'new':'':'waiting')+'">'+icon(i)+'</i>').join('')
+ el.setAttribute('aria-label',(fog?(lantern?'已拾起灯笼。':'尚未拾起灯笼。'):'')+(story.race?'赛车装备：':'道具：')+collected.size+'/'+d.items.length)
 }
 const actor=$('#traveller'),trail=[0]
 let lastBump=0,finishTimer,walk=null
-function restart(){clearTimeout(finishTimer);walk?.cancel();walk=null;trail.length=1;player=0;collected.clear();gesture=null;bag()}
+function restart(){clearTimeout(finishTimer);walk?.cancel();walk=null;trail.length=1;trail[0]=0;player=0;lantern=false;carAngle=0;collected.clear();gesture=null;bag()}
 function populate(){
  const {w,h,walls}=d,parent=new Map([[0,-1]]),q=[0]
  for(const i of q)for(const j of near(i,w,h))if(!parent.has(j)&&!walls.has(edge(i,j))){parent.set(j,i);q.push(j)}
@@ -504,7 +537,7 @@ function connected({w,h,walls}){
  return seen.has(w*h-1)
 }
 function remember(){past.push({ ...d,walls:new Set(d.walls),ink:d.ink.slice(),items:d.items.slice() });if(past.length>30)past.shift();future=[]}
-function reset(w,blank=false){if(d)remember();d=make(w,blank);if(!blank)populate();restart();refresh()}
+function reset(w,blank=false){if(d)remember();d=make(w,blank);if(!blank||story.race)populate();restart();refresh()}
 function historyStep(a,b){if(!a.length)return;b.push(d);d=a.pop();restart();refresh()}
 function refresh(){
  if(animateUI)document.body.classList.toggle('drawing',edit)
@@ -513,7 +546,7 @@ function refresh(){
  $('#tools').hidden=!edit;$('#hint').hidden=edit;$('#mode').textContent=edit?'▶ 试玩':'✎ 编辑'
  $('#undo').disabled=!past.length;$('#redo').disabled=!future.length
  document.querySelectorAll('#levels button').forEach((b,i)=>b.classList.toggle('on',d.w===7+4*i))
- document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool))
+ document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('on',b.dataset.tool===tool);b.disabled=!!story.race&&b.dataset.tool==='item'})
  document.querySelectorAll('[data-color]').forEach(b=>b.textContent=tool==='pen'&&color===b.dataset.color?'✓':'')
  fit()
 }
@@ -530,7 +563,11 @@ function place(){
  actor.hidden=edit
  if(edit)return
  const r=c.getBoundingClientRect(),[x,y]=point(player,r)
- actor.textContent=story.hero
+ if(fog&&!lantern){actor.textContent='🏮'}
+ else if(story.race){
+  if(!actor.querySelector('.race-car'))actor.innerHTML='<span class="race-car"><span class="race-body"><span class="race-glass"></span><span class="race-flash"></span><span class="race-lights"></span></span></span>'
+  actor.firstElementChild.style.setProperty('--heading',carAngle+'deg')
+ }else actor.textContent=story.hero
  Object.assign(actor.style,{left:x+'px',top:y+'px',fontSize:r.width/d.w*.62+'px'})
 }
 function walkPath(cells){
@@ -570,6 +607,22 @@ function terrain(w,h,walls){
  g.scale(underlay.width/w,underlay.height/h)
  let seed=1247+w*17+stories.indexOf(story)*131
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ if(story.race){
+  // Asphalt, original red/white curb barriers, and unobtrusive lane markings.
+  g.fillStyle='#67717a';g.fillRect(0,0,w,h)
+  g.fillStyle='#ffffff08';for(let i=0;i<w*h;i++)if((i+Math.floor(i/w))%2===0)g.fillRect(i%w,Math.floor(i/w),1,1)
+  g.lineCap='butt';g.strokeStyle='#e2d7ab';g.lineWidth=.035;g.setLineDash([.17,.13]);g.beginPath()
+  for(let i=0;i<w*h;i++)for(const j of near(i,w,h))if(j>i&&!walls.has(edge(i,j))){
+   const x=i%w+.5,y=Math.floor(i/w)+.5,X=j%w+.5,Y=Math.floor(j/w)+.5
+   g.moveTo(x+(X-x)*.32,y+(Y-y)*.32);g.lineTo(x+(X-x)*.68,y+(Y-y)*.68)
+  }g.stroke();g.setLineDash([])
+  const barriers=[]
+  for(let x=0;x<w;x++)barriers.push([x,.045,x+1,.045],[x,h-.045,x+1,h-.045])
+  for(let y=0;y<h;y++)barriers.push([.045,y,.045,y+1],[w-.045,y,w-.045,y+1])
+  for(const k of walls){const i=Math.floor(k/stride),j=k%stride,x=j%w,y=Math.floor(j/w);barriers.push(j-i===1?[x,y,x,y+1]:[x,y,x+1,y])}
+  function curb(width,paint,dash=[]){g.lineWidth=width;g.strokeStyle=paint;g.setLineDash(dash);g.beginPath();for(const [x,y,X,Y] of barriers){g.moveTo(x,y);g.lineTo(X,Y)}g.stroke();g.setLineDash([])}
+  curb(.24,'#303a43');curb(.17,'#fdf2d9');curb(.15,'#d8433c',[.2,.2]);return underlay
+ }
  const ocean=['🐳','🐦','⚫'].includes(story.hero),autumn=['🦊','🐵','🐜'].includes(story.hero)
  const leaves=ocean?['#245449','#367765','#569671','#89bc78','#b2d584']:autumn?['#48481e','#77752a','#9b9b3a','#b2b747','#d9d75e']:['#284727','#406622','#648a2d','#8aa93a','#bbd763']
  function oval(x,y,a,b,angle,color){
@@ -650,27 +703,65 @@ function draw(){
  })
  g.font='62px "Apple Color Emoji",system-ui'
  g.fillText(page()[0],100*w-50,100*h-47);let i=edit?0:player;if(edit||!animateUI)g.fillText(story.hero,100*(i%w)+50,100*Math.floor(i/w)+53);g.restore()
+ if(fog&&!edit)drawFog(g,w,h)
+ scheduleSave()
 }
+// Four opaque rectangles conceal all terrain, items, ink and trail outside the exact Chebyshev window.
+function drawFog(g,w,h){
+ const radius=lantern?2:0,x=player%w,y=Math.floor(player/w)
+ const left=Math.max(0,x-radius),top=Math.max(0,y-radius),right=Math.min(w,x+radius+1),bottom=Math.min(h,y+radius+1)
+ g.fillStyle='#17262d';g.fillRect(0,0,w,top);g.fillRect(0,bottom,w,h-bottom);g.fillRect(0,top,left,bottom-top);g.fillRect(right,top,w-right,bottom-top)
+}
+function pickLamp(){
+ if(!fog||lantern||edit)return false
+ lantern=true;theme();bag();draw();tip('灯笼亮起来啦！');return true
+}
+function setFog(){
+ if(edit)return
+ fog=!fog;restart();refresh();tip(fog?'从起点拾起灯笼，照亮身边两格。':'迷雾已关闭，从起点重新出发。')
+}
+$('#fog').onclick=setFog;$('#lampPick').onclick=pickLamp
+
 function message(win){
  silence()
  gesture=null
  $('#loot').hidden=!win||!collected.size
  $('#loot').textContent='🎒 带回了 '+[...collected].map(cell=>icon(d.items.indexOf(cell))).join(' ')
- $('#result div').textContent=story.hero+' '+page()[0]
+ $('#resultHero').textContent=story.hero+' '+page()[0]
+ $('#result').classList.toggle('racing',win&&!!story.race)
+ celebrate(win&&!!story.race)
+ if(win)recordChapter()
  $('#result h2').textContent=win?page()[2]:'小路被挡住啦，擦掉一段墙吧'
  $('#again').hidden=$('#next').hidden=!win
  $('#next').textContent=chapter===story.pages.length-1?'再选故事':'下一页 →'
  $('#back').textContent=win?'返回编辑':'去擦墙'
- modal.showModal()
- if(win&&story.grade)narrate(false,true)
+ if(!modal.open)modal.showModal()
+ scheduleSave();if(win&&story.grade)narrate(false,true)
+}
+function celebrate(active){
+ const host=$('#celebration');host.replaceChildren();host.hidden=!active||!motion()
+ if(host.hidden)return
+ const colors=['#d94536','#ffc84e','#3a9c94','#fbefe0']
+ for(let i=0;i<32;i++){const piece=document.createElement('i');piece.style.cssText='--x:'+((i*37)%100)+'%;--paint:'+colors[i%4]+';--delay:'+(i%8)*.035+'s;--drift:'+((i%7)-3)*15+'px';host.append(piece)}
+}
+function face(step,w){
+ const target=step===1?0:step===w?90:step===-1?180:270
+ carAngle+=((target-carAngle+540)%360+360)%360-180
 }
 function move(x,y){
+ if(!edit&&fog&&!lantern){pickLamp();return}
  const cells=[player]
  let {w,h,walls}=d
- while(player!==w*h-1){let a=Math.floor(x)-player%w,b=Math.floor(y)-Math.floor(player/w),v=[Math.sign(a),Math.sign(b)*w];if(Math.abs(b)>Math.abs(a))v.reverse()
- let step=v.find(s=>s&&!walls.has(edge(player,player+s)));if(!step)break;player+=step;cells.push(player)
+ const targetCol=Math.max(0,Math.min(w-1,Math.floor(x))),targetRow=Math.max(0,Math.min(h-1,Math.floor(y)))
+ // In night and race mode advance one grid cell per input; the light and heading update on each step.
+ while(player!==w*h-1){let a=targetCol-player%w,b=targetRow-Math.floor(player/w),v=[Math.sign(a),Math.sign(b)*w];if(Math.abs(b)>Math.abs(a))v.reverse()
+ let step=v.find(s=>s&&near(player,w,h).includes(player+s)&&!walls.has(edge(player,player+s)));if(!step)break
+ if(story.race&&player+step===w*h-1&&collected.size<3){tip('还缺装备：先找到轮胎、燃油和扳手。');break}
+ if(story.race)face(step,w)
+ player+=step;cells.push(player)
  const back=trail.lastIndexOf(player);if(back<0)trail.push(player);else trail.length=back+1
  if(d.items.includes(player)&&!collected.has(player)){collected.add(player);bag(player);pickup(player)}
+ if(fog||story.race)break
  }
  const duration=walkPath(cells)
  if(motion()&&cells.length===1&&Math.floor(y)*w+Math.floor(x)!==player&&Date.now()-lastBump>380){
@@ -692,7 +783,7 @@ function paint(x,y){
  if(!edit){move(x,y);draw();return}
  function save(){if(!t.saved){remember();t.saved=true}}
  if(tool==='item'){
-  if(t.saved)return
+  if(t.saved||story.race)return
   const cell=Math.floor(y)*w+Math.floor(x),i=d.items.indexOf(cell)
   if(!cell||cell===w*h-1)return
   if(i<0&&d.items.length>=6){tip('背包放满啦，点已有道具就能取下。');return}
@@ -720,7 +811,14 @@ function input(e){if(!trip.hidden)return;if(!edit&&player===d.w*d.h-1)return;let
  if(e.type==='pointerdown'){if(gesture)return;c.setPointerCapture(e.pointerId);gesture={id:e.pointerId,last:[x,y]}}
  if(gesture?.id===e.pointerId)paint(x,y)}
 c.onpointerdown=c.onpointermove=input;c.onlostpointercapture=()=>gesture=null
+window.addEventListener('keydown',e=>{
+ if(edit||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||player===d.w*d.h-1)return
+ if((e.key===' '||e.key==='Enter')&&fog&&!lantern&&document.activeElement===document.body){e.preventDefault();pickLamp();return}
+ const dir={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]}[e.key.length===1?e.key.toLowerCase():e.key]
+ if(!dir)return;e.preventDefault();move(player%d.w+.5+dir[0],Math.floor(player/d.w)+.5+dir[1]);draw()
+})
 $('#mode').onclick=()=>{silence();if(edit&&!connected(d)){message(false);return}
+ if(edit&&story.race&&d.items.length!==3){tip('赛车需要三件装备，请换一张赛道。');return}
  if(edit&&d.items.length){
   const seen=new Set([0])
   for(const i of seen)for(const j of near(i,d.w,d.h))if(j!==d.w*d.h-1&&!d.walls.has(edge(i,j)))seen.add(j)
@@ -733,8 +831,50 @@ $('#undo').onclick=()=>historyStep(past,future);$('#redo').onclick=()=>historySt
 document.querySelectorAll('#levels button').forEach((b,i)=>b.onclick=()=>{if(d.w!==7+4*i)reset(7+4*i)})
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;refresh();if(tool==='item')tip('点空格放道具，再点一次取下。')})
 document.querySelectorAll('[data-color]').forEach(b=>{b.style.background=b.dataset.color;b.onclick=()=>{color=b.dataset.color;tool='pen';refresh()}})
-window.addEventListener('pagehide',silence)
-reset(7);new ResizeObserver(fit).observe(box);openMap()
+// Additive storage only: never clear or rewrite the existing voice preferences or other applications' keys.
+const saveKey='storyworld.storyIsland.adventure.v1',albumKey='storyworld.storyIsland.album.v1'
+function readData(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
+let albumRecords=readData(albumKey,[]);if(!Array.isArray(albumRecords))albumRecords=[]
+function writeData(k,value){try{localStorage.setItem(k,JSON.stringify(value));return true}catch{return false}}
+function recordChapter(){
+ const entry={title:story.title,chapter,icon:page()[0],text:page()[2],fog,items:[...collected].map(cell=>icon(d.items.indexOf(cell))),date:new Date().toISOString()}
+ albumRecords=albumRecords.filter(a=>a&&!(a.title===entry.title&&a.chapter===entry.chapter));albumRecords.push(entry)
+ if(!writeData(albumKey,albumRecords))tip('画册暂时无法保存，请检查设备存储空间。')
+}
+function openAlbum(){
+ silence();const list=$('#albumEntries');list.replaceChildren()
+ const records=albumRecords.filter(a=>a&&typeof a.title==='string'&&typeof a.text==='string')
+ if(!records.length){const p=document.createElement('p');p.textContent='画册还是空白的。完成一次故事冒险，就能收藏这一页。';list.append(p)}
+ for(const a of [...records].reverse()){
+  const article=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p'),small=document.createElement('small')
+  h.textContent=(a.icon||'📖')+' '+a.title+' · 第 '+(Number(a.chapter)+1)+' 页';p.textContent=a.text
+  small.textContent=(a.fog?'🏮 迷雾冒险　':'')+(Array.isArray(a.items)?a.items.join(' '):'')
+  article.append(h,p,small);list.append(article)
+ }
+ $('#album').showModal()
+}
+$('#albumOpen').onclick=$('#albumShelf').onclick=openAlbum;$('#albumClose').onclick=()=>$('#album').close()
+function saveNow(){
+ clearTimeout(saveTimer);if(!restoreReady||!d||!hasPlayed)return
+ writeData(saveKey,{title:story.title,chapter,fog,lantern,carAngle,edit,player,trail:[...trail],collected:[...collected],maze:{...d,walls:[...d.walls]}})
+}
+function scheduleSave(){if(!restoreReady)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,180)}
+function restoreGame(){
+ const s=readData(saveKey,null),m=s?.maze,book=stories.find(b=>b.title===s?.title)
+ if(!book||!m||![7,11,15,19,23].includes(m.w)||m.h!==(m.w+1)/2||!Array.isArray(m.walls)||!Array.isArray(m.ink)||!Array.isArray(m.items)||!Number.isInteger(s.chapter)||s.chapter<0||s.chapter>=book.pages.length)return false
+ const size=m.w*m.h,valid=i=>Number.isInteger(i)&&i>=0&&i<size
+ if(!valid(s.player)||!m.items.every(valid)||!m.walls.every(k=>Number.isInteger(k)&&near(Math.floor(k/stride),m.w,m.h).includes(k%stride))||!m.ink.every(line=>line&&typeof line.color==='string'&&Array.isArray(line.p)&&line.p.length&&line.p.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))))return false
+ story=book;chapter=s.chapter;fog=!!s.fog;edit=!!s.edit;lantern=fog&&!!s.lantern;carAngle=Number.isFinite(s.carAngle)?s.carAngle:0
+ d={w:m.w,h:m.h,walls:new Set(m.walls),ink:m.ink,items:m.items};player=edit?0:s.player
+ if(fog&&!lantern&&player!==0)lantern=true
+ trail.splice(0,trail.length,...(Array.isArray(s.trail)&&s.trail.length&&s.trail.every(valid)?s.trail:[0,player]));collected.clear()
+ if(!edit&&Array.isArray(s.collected))for(const i of s.collected)if(d.items.includes(i))collected.add(i)
+ hasPlayed=true;refresh();return true
+}
+window.addEventListener('pagehide',()=>{silence();saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()})
+const restored=restoreGame();restoreReady=true
+if(!restored){reset(7);openMap()}else if(!edit&&player===d.w*d.h-1)message(true)
+new ResizeObserver(fit).observe(box);scheduleSave()
 if(animateUI){
  const sky=$('#sky')
  sky.onpointermove=e=>{
