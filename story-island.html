@@ -152,6 +152,7 @@ body.drawing canvas{background:#fffdf5}
 #album h2{margin:0 0 14px}#albumEntries{display:grid;gap:10px}#albumEntries article{background:#fffdf5;border:1px solid #dddfc6;border-radius:15px;padding:14px;line-height:1.55}
 #albumEntries article h3{margin:0 0 6px;font-size:18px}#albumEntries article p{margin:0;font-weight:500}#albumEntries article small{color:#806331}#albumClose{display:block;margin:16px 0 0 auto}
 #library #albumShelf{font-size:15px;height:44px;white-space:nowrap}
+@media(min-width:766px) and (max-width:1200px){header{gap:5px}header button,#levels button{font-size:15px;height:44px;padding:0 9px;min-width:42px}#shelf{margin-right:0}#listen{padding:0 9px}}
 #library #lessons.single{grid-template-columns: minmax(0,min(460px,100%));justify-content:center}
 @media(max-width:650px){#mapTools{flex-wrap:wrap;justify-content:flex-end}#library #albumShelf{font-size:14px;padding:0 9px}#zones button{min-height:42px}}
 #traveller .race-car{display:block;position:relative;width:1.35em;height:.88em;transform:rotate(var(--heading,0deg));transition:transform .13s ease-out;filter:drop-shadow(0 .05em .035em #17151e85)}
@@ -266,7 +267,7 @@ function theme(){
  document.body.style.setProperty('--forest',story.wall)
  document.body.style.backgroundColor=story.tint
  $('#bookTitle').textContent=story.title
- $('#hint').replaceChildren();const label=document.createElement('b');label.textContent='第 '+(chapter+1)+' 页';$('#hint').append(label,(!edit&&fog&&!lantern?'先在起点拾起灯笼，再出发。':(!edit&&fog?'灯笼只照亮周围两格。 ':'')+page()[1]))
+ $('#hint').replaceChildren();const label=document.createElement('b');label.textContent=story.race?'红色闪电赛车':'第 '+(chapter+1)+' 页';$('#hint').append(label,(!edit&&fog&&!lantern?'先在起点拾起灯笼，再出发。':(!edit&&fog?'灯笼只照亮周围两格。 ':'')+page()[1]))
  $('#fog').setAttribute('aria-pressed',String(fog));$('#fog').textContent=fog?'🏮 迷雾：开':'🌙 迷雾：关';$('#fog').disabled=edit
  $('#lampPick').hidden=edit||!fog||lantern
  document.body.classList.toggle('racing',!!story.race)
@@ -699,7 +700,9 @@ function draw(){
  d.items.forEach((cell,i)=>{
   if(!edit&&collected.has(cell))return
   const x=100*(cell%w)+50,y=100*Math.floor(cell/w)+50
-  dot(x,y+3,30,'#6c441a5e');dot(x,y,30,'#fffde7');dot(x,y,27,'#ffe5a5');g.font='44px "Apple Color Emoji",system-ui';g.fillText(icon(i),x,y+2)
+  dot(x,y+3,30,'#6c441a5e');dot(x,y,30,'#fffde7');dot(x,y,27,'#ffe5a5');
+  if(story.race&&i===0){dot(x,y,22,'#272b32');dot(x,y,15,'#535b62');dot(x,y,11,'#d2d9d9');dot(x,y,4,'#59656b')}
+  else{g.font='44px "Apple Color Emoji",system-ui';g.fillText(icon(i),x,y+2)}
  })
  g.font='62px "Apple Color Emoji",system-ui'
  g.fillText(page()[0],100*w-50,100*h-47);let i=edit?0:player;if(edit||!animateUI)g.fillText(story.hero,100*(i%w)+50,100*Math.floor(i/w)+53);g.restore()
@@ -710,7 +713,9 @@ function draw(){
 function drawFog(g,w,h){
  const radius=lantern?2:0,x=player%w,y=Math.floor(player/w)
  const left=Math.max(0,x-radius),top=Math.max(0,y-radius),right=Math.min(w,x+radius+1),bottom=Math.min(h,y+radius+1)
- g.fillStyle='#17262d';g.fillRect(0,0,w,top);g.fillRect(0,bottom,w,h-bottom);g.fillRect(0,top,left,bottom-top);g.fillRect(right,top,w-right,bottom-top)
+ // Pixel-aligned boundaries prevent hairline gaps from fractional canvas scaling.
+ const L=Math.round(left*c.width/w),R=Math.round(right*c.width/w),T=Math.round(top*c.height/h),B=Math.round(bottom*c.height/h)
+ g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#17262d';g.fillRect(0,0,c.width,T);g.fillRect(0,B,c.width,c.height-B);g.fillRect(0,T,L,B-T);g.fillRect(R,T,c.width-R,B-T);g.restore()
 }
 function pickLamp(){
  if(!fog||lantern||edit)return false
