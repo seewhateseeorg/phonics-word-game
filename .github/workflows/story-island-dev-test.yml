@@ -1,0 +1,31 @@
+name: Story Island development tests
+on:
+  push:
+    branches: ['feature/story-island-fog-racing']
+permissions:
+  contents: read
+jobs:
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Verify keyboard, touch and save behavior
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/story-island-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/story-island.html > /dev/null && break; sleep 1; done
+          python tests/story_island_test.py
+      - name: Save test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-island-test-screenshots
+          path: tests/artifacts/*.png
+          if-no-files-found: ignore
